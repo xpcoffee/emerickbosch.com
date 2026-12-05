@@ -14,17 +14,15 @@ type IndexEntry = Omit<FrontMatter, "date" | "lastEdit"> & {
   slug: string;
 };
 
-// sorted by most recent first (the index is written in that order; sort again to be safe)
+// sorted by most recent first: the index is written in exactly the order the site's
+// `getMarkdownMetadata()` returns. Don't sort again: the site's comparator never returns 0, so a
+// second sort swaps articles that share a date and the kit would list them in a different order.
 export function getMarkdownMetadata(): (FrontMatter & { slug: string })[] {
-  return (articlesIndex as IndexEntry[])
-    .map((entry) => ({
-      ...entry,
-      date: new Date(entry.date),
-      lastEdit: new Date(entry.lastEdit),
-    }))
-    .sort((a, b) => {
-      return b.date > a.date ? 1 : -1;
-    });
+  return (articlesIndex as IndexEntry[]).map((entry) => ({
+    ...entry,
+    date: new Date(entry.date),
+    lastEdit: new Date(entry.lastEdit),
+  }));
 }
 
 export function getMarkdownContentSlugs(): string[] {

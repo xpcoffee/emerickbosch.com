@@ -26,7 +26,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
       Gate: `npm run check`. (specs/preview-kit.md)
 - [x] 9. `SiteKit.renderArticle`, `renderListItem`, `compileComponent`; `check:kit-smoke`.
       Gate: `npm run check`. (specs/preview-kit.md)
-- [ ] 10. `check:parity` over all articles. Gate: `npm run check`. (specs/preview-kit.md)
+- [x] 10. `check:parity` over all articles. Gate: `npm run check`. (specs/preview-kit.md)
 - [ ] 11. Template `preview-kit/template/index.html`, fixture `preview-kit/fixtures/sample-draft/`,
       `check:template` with CSP-serving static server. Gate: `npm run check`. (specs/article-template.md)
 - [ ] 12. `scripts/draft-to-repo.ts` + `check:draft-to-repo`. Gate: `npm run check`. (specs/draft-to-repo.md)
@@ -91,3 +91,11 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   one Chromium page (fresh target div per article), and also checks list cards and a draft
   component (allowed import compiles/renders; `import fs` is rejected). Task 10 can reuse its
   page setup and render loop for `check:parity`.
+- Task 10: `scripts/check-parity.ts` serves `out/` with a small node http server and opens each
+  `out/articles/<slug>.html` with JS disabled (so site CSS applies, no client re-render), and
+  renders the kit in a page with `kit.css`; compares whitespace-collapsed `innerText` of the single
+  `<main>`. All 31 match; no allowed differences needed. One real diff was found and fixed: the
+  kit's markdownUtils shim re-sorted the index with the site's comparator (`b.date > a.date ? 1 : -1`,
+  never 0), which swapped same-date articles (Builder/Strategy in `PatternArticleList`). The shim
+  now keeps the index order as written. Task 11's static server can reuse `serveOut()`'s approach
+  (not exported; extract to `scripts/lib/` if reused).

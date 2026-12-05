@@ -19,7 +19,8 @@
     "snapshot": "tsx scripts/snapshot-articles.ts",
     "build:kit": "tsx scripts/build-kit.ts",
     "check:kit-loads": "tsx scripts/check-kit-loads.ts",
-    "check:kit-smoke": "tsx scripts/check-kit-smoke.ts"
+    "check:kit-smoke": "tsx scripts/check-kit-smoke.ts",
+    "check:parity": "tsx scripts/check-parity.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.606.0",

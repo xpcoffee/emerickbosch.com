@@ -55,3 +55,7 @@ things. Loop iterations may append under "Learned".
   `normaliseHtml` handles them, so `check:baseline` still compares only real HTML changes.
 - `window.SiteKit` is typed globally (declared in `preview-kit/src/kit.tsx`, included by tsc), so
   `page.evaluate` callbacks in `scripts/` can call `window.SiteKit.*` without casts.
+- The site's article sort comparator never returns 0, so re-sorting already-sorted metadata
+  reorders same-date articles. Keep `articles-index.json` order as-is in the kit.
+- `check:parity` compares `main` innerText of `out/articles/<slug>.html` (served over HTTP, JS
+  off) with the kit render; on failure it prints the first differing position with context.
