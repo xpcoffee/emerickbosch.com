@@ -21,7 +21,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
 - [x] 5. Extract `src/mdx/components.tsx` and `src/mdx/options.ts`; remove stale component
       imports from articles. Gate: `npm run check` with baseline unchanged. (specs/content-model.md)
 - [x] 6. `.github/workflows/pr.yml`. Gate: actionlint (or YAML parse fallback) + `npm run check`. (specs/ci.md)
-- [ ] 7. `scripts/build-articles-index.ts` + `check:articles-index`. Gate: `npm run check`. (specs/preview-kit.md)
+- [x] 7. `scripts/build-articles-index.ts` + `check:articles-index`. Gate: `npm run check`. (specs/preview-kit.md)
 - [ ] 8. `npm run build:kit` producing kit.js/kit.css with aliases; `check:kit-loads`.
       Gate: `npm run check`. (specs/preview-kit.md)
 - [ ] 9. `SiteKit.renderArticle`, `renderListItem`, `compileComponent`; `check:kit-smoke`.
@@ -62,3 +62,8 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   `npm run check`; `SKIP_ENV_VALIDATION=1` set job-wide). `playwright` is not yet a dependency, so
   CI's `npx --yes` fetches it; once a later task adds it to devDependencies, npx uses that version.
   Validated with real actionlint v1.7.12 (no errors).
+- Task 7: `scripts/build-articles-index.ts` exports `buildArticlesIndex()` (chdirs to repo root,
+  writes `preview-kit/dist/articles-index.json`, 31 articles), `articlesIndexPath`, and
+  `datesToIso()`; npm script `build:articles-index`. `build:kit` (task 8) should call
+  `buildArticlesIndex()` before bundling. `check:articles-index` regenerates then compares the
+  file on disk with `getMarkdownMetadata()` (deepStrictEqual). `/preview-kit/dist/` gitignored.

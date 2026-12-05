@@ -44,3 +44,5 @@ things. Loop iterations may append under "Learned".
 - Playwright: the dev container's global playwright is 1.63.0 with a matching Chromium. If you add
   `playwright` to devDependencies, pin it exactly to `1.63.0` so local runs keep finding the browser
   (and CI's `playwright install` gets the same version).
+- `src/utils/markdownUtils.ts` reads the relative `articles/` dir, so scripts calling it must
+  `process.chdir(repoRoot)` first. tsx resolves the `~/*` alias from tsconfig in scripts.
