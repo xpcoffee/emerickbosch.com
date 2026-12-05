@@ -81,3 +81,27 @@ const slugToFilename = (slug: string): string => {
 const filenameToSlug = (filename: string): string => {
   return filename.replace(".mdx", "");
 };
+
+/**
+ * Extracts `##` and `###` headings from markdown, skipping fenced code blocks.
+ * Used to build the article contents panel.
+ */
+export function getMarkdownHeadings(content: string) {
+  const headings: Array<{ value: string; depth: number }> = [];
+  let inFence = false;
+
+  for (const line of content.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+
+    const match = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (match?.[1] && match[2]) {
+      headings.push({ value: match[2], depth: match[1].length });
+    }
+  }
+
+  return headings;
+}

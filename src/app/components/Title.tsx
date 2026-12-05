@@ -14,7 +14,7 @@ const Title = ({
     >
       <Link href="/">
         <div className="flex items-center">
-          <div className="quicksand ml-2 text-2xl text-gray-700 dark:ml-3 dark:text-gray-200">
+          <div className="quicksand whitespace-nowrap text-xl text-gray-700 md:text-2xl dark:text-gray-200">
             {titleText}
           </div>
         </div>

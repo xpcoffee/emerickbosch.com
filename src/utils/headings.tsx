@@ -111,7 +111,7 @@ function buildHeadingTree(headings: HeadingData[]): HeadingTreeNode {
 /**
  * Returns an href that will navigate to a given header
  */
-function getHeadingLink(heading: string) {
+export function getHeadingLink(heading: string) {
   const snakeCaseHeading = heading
     .toLowerCase()
     .replace(/ /g, "-")

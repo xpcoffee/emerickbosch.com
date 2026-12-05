@@ -5,6 +5,7 @@ import rehypePrismPlus from "rehype-prism-plus";
 import rehypeCodeTitles from "rehype-code-titles";
 import {
   getMarkdownContentForSlug,
+  getMarkdownHeadings,
   getMarkdownMetadata,
 } from "~/utils/markdownUtils";
 import Card from "~/app/components/Card";
@@ -18,6 +19,9 @@ import { ModalScale } from "~/app/components/Scale";
 import Image from "next/image";
 import IconCheckCircle from "~/app/components/IconCheckCircle";
 import ArticleRedirect from "~/app/components/ArticleRedirect";
+import ArticleImage from "~/app/components/ArticleImage";
+import { H2, H3 } from "~/app/components/AnchoredHeadings";
+import { ArticleHeadings } from "~/app/components/ArticleHeadings";
 import "~/styles/prism.css";
 
 type Props = {
@@ -52,8 +56,13 @@ const Article = ({ params }: Props) => {
     },
   };
 
+  // Only long articles get a contents panel.
+  const headings = getMarkdownHeadings(article.content);
+  const contents =
+    headings.length >= 3 ? <ArticleHeadings headings={headings} /> : undefined;
+
   return (
-    <Layout>
+    <Layout toolPanelContents={contents}>
       <article>
         <h1>
           {icon}
@@ -122,4 +131,8 @@ const components = {
   PatternArticleList: PatternArticleList,
   IconCheckCircle: IconCheckCircle,
   ModalScale: ModalScale,
+  img: ArticleImage,
+  ArticleImage: ArticleImage,
+  h2: H2,
+  h3: H3,
 };

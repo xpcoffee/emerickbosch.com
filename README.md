@@ -46,7 +46,7 @@ faIcon: faRobot
   <dd>The date the article was <i>last edited</i>. This is not a blog, this is a collection of notes which will get updated with time.</dd>
   <dt>faIcon</dt>
   <dd><i>(I realize this is... meh...)</i></dd>
-  <dd>Used to add an FontAwesome icon to the article. It is the name of the <i>module export</i> of that icon in <code>@fortawesome/free-solid-svg-icons</code>. Have a read through <a href="./src/utils/fontAwesome.tsx">the fontAwesome utility</a> to see how this gets used.</dd>
+  <dd>Used to add an FontAwesome icon to the article. It is the name of the <i>module export</i> of that icon in <code>@fortawesome/free-solid-svg-icons</code>. New icons must be imported and added to <code>ICONS</code> in <a href="./src/utils/fontAwesome.tsx">the fontAwesome utility</a>; the build fails on an unknown name.</dd>
 </dl>
 
 #### Images
@@ -54,8 +54,10 @@ faIcon: faRobot
 Add images to [/public/images/](./public/images/), then reference them in the MDX file. Also works for SVGs.
 
 ```md
-![alt text](/images/my-image.png)
+![alt text](/images/my-image.webp)
 ```
+
+Run `npx tsx scripts/optimize-images.ts` after adding PNG or JPG images. It converts them to WebP (max 1200px wide) and updates references. Article images get their width and height read at build time and load lazily.
 
 ### Styling content
 
