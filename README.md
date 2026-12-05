@@ -57,6 +57,19 @@ Add images to [/public/images/](./public/images/), then reference them in the MD
 ![alt text](/images/my-image.png)
 ```
 
+### Drafting in a Claude artifact
+
+Articles can be drafted and previewed in a Claude artifact before they reach the repo. See [specs/](./specs/README.md) for the full design.
+
+```bash
+npm run build:kit                                   # preview-kit/dist: kit.js, kit.css
+npm run build:artifact -- <draft-dir> <out> --viewer-names   # folder ready to publish as an artifact
+npm run draft-to-repo -- <draft-dir> [--update]     # draft files -> articles/, src/app/components/, public/images/
+npm run check                                       # tsc + every check:* script
+```
+
+A draft folder holds `article.mdx`, `manifest.json`, optional `components/*.tsx`, `images/*` and `notes.md`. See [the sample draft](./preview-kit/fixtures/sample-draft/).
+
 ### Styling content
 
 This site uses [Tailwind](https://tailwindcss.com/docs). Use the classes as you need them; I recommend using the global-search on their search. If you need to modify an element globally (should be rare) you can do so in [global.css](./src/styles/global.css).
