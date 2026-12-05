@@ -4,7 +4,7 @@ Loop rules are in PROMPT.md. One task per iteration, top unchecked first.
 Each task names its gate: the check that must pass before committing.
 Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bottom.
 
-- [ ] 1. Check harness: `scripts/check.ts`, `npm run check`, exclude build dirs in tsconfig,
+- [x] 1. Check harness: `scripts/check.ts`, `npm run check`, exclude build dirs in tsconfig,
       `scripts/snapshot-articles.ts` + `npm run snapshot`, `check:baseline`, commit `.baseline/`.
       Gate: `npm run check` passes on unchanged source. (specs/checks.md)
 - [ ] 2. Write `check:frontmatter` and `check:classes` only (no fixes).
@@ -34,3 +34,8 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
 ## Notes
 
 (Iterations append short notes here: blockers, follow-up tasks, things the next iteration must know.)
+
+- Task 1: `scripts/lib/build.ts` exports `ensureBuild()` (rebuilds when `out/` is missing or older
+  than articles/src/public/configs) and `repoRoot`/`outDir`; reuse it in later checks that need
+  `out/`. Hash normalisation lives in `scripts/lib/normalise.ts`. Baseline has 62 pages
+  (includes `404-id-not-found.html`); two clean builds compare equal.

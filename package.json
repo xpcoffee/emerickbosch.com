@@ -9,7 +9,10 @@
     "lint": "next lint",
     "start": "npm run build && npx serve@latest out",
     "deploy": "tsx src/deploy/s3.ts",
-    "deploy-dev": "tsx --env-file=.env-dev src/deploy/s3.ts"
+    "deploy-dev": "tsx --env-file=.env-dev src/deploy/s3.ts",
+    "check": "tsx scripts/check.ts",
+    "check:baseline": "tsx scripts/check-baseline.ts",
+    "snapshot": "tsx scripts/snapshot-articles.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.606.0",

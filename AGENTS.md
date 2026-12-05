@@ -22,3 +22,9 @@ things. Loop iterations may append under "Learned".
 
 ## Learned
 
+- `npm run check` runs `tsc --noEmit` then every `check:*` script (runs all, lists failures at end).
+  `check:baseline` rebuilds automatically if `out/` is stale, so the first run takes ~1-2 min.
+- Build output is deterministic once `/_next/static` chunk/css hashes and `buildId` are
+  normalised (`scripts/lib/normalise.ts`). Refresh baseline with `npm run snapshot`.
+- Scripts in `scripts/` run with `tsx`; the package is ESM (`"type": "module"`), extensionless
+  relative imports work.
