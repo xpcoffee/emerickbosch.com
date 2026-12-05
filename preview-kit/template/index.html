@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Article draft preview</title>
+    <!--
+      Article template (specs/article-template.md). Published as a multi-file artifact next to
+      kit.js, kit.css, article.mdx, manifest.json, components/*.tsx, images/* and notes.md.
+      Everything it loads is a relative URL, an inline script/style, or cdn.tailwindcss.com.
+    -->
+    <link rel="stylesheet" href="kit.css" />
+    <style>
+      .tpl-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        padding: 6px 12px;
+        font: 12px/1.4 ui-sans-serif, system-ui, sans-serif;
+        color: #1f2937;
+        background: #f3f4f6;
+        border-bottom: 1px solid #d1d5db;
+      }
+      .kit-dark .tpl-toolbar {
+        color: #e5e7eb;
+        background: #1e293b;
+        border-bottom-color: #334155;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.kit-light) .tpl-toolbar {
+          color: #e5e7eb;
+          background: #1e293b;
+          border-bottom-color: #334155;
+        }
+      }
+      .tpl-toolbar strong {
+        font-weight: 600;
+      }
+      .tpl-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .tpl-group > span {
+        opacity: 0.7;
+      }
+      .tpl-toolbar button {
+        font: inherit;
+        color: inherit;
+        padding: 2px 8px;
+        border: 1px solid currentColor;
+        border-radius: 4px;
+        background: transparent;
+        opacity: 0.65;
+        cursor: pointer;
+      }
+      .tpl-toolbar button[aria-pressed="true"] {
+        opacity: 1;
+        font-weight: 600;
+        box-shadow: inset 0 -2px 0 currentColor;
+      }
+      .tpl-meta {
+        margin-left: auto;
+        opacity: 0.8;
+      }
+      .tpl-meta code {
+        font-family: ui-monospace, monospace;
+      }
+      .tpl-status {
+        width: 100%;
+        min-height: 0;
+      }
+      .tpl-status:empty {
+        display: none;
+      }
+      .tpl-errors {
+        margin: 12px;
+        padding: 10px 14px;
+        font: 13px/1.5 ui-monospace, monospace;
+        white-space: pre-wrap;
+        color: #7f1d1d;
+        background: #fef2f2;
+        border: 2px solid #dc2626;
+        border-radius: 6px;
+      }
+      .tpl-errors ul {
+        margin: 6px 0 0 18px;
+        list-style: disc;
+      }
+      /* The site has no light background colour of its own (the browser's white shows); the
+         viewer's frame may be transparent over a dark page, so paint it. */
+      html {
+        background: #fff;
+      }
+      html.kit-dark {
+        background: #0f172a;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.kit-light) {
+          background: #0f172a;
+        }
+      }
+      /* Phone width: the preview loads again in a 390px wide frame, so the site's responsive
+         (viewport) breakpoints apply as they would on a phone. */
+      .tpl-phone {
+        display: flex;
+        justify-content: center;
+        padding: 12px;
+      }
+      .tpl-phone[hidden],
+      .tpl-frame[hidden] {
+        display: none;
+      }
+      .tpl-phone iframe {
+        width: 390px;
+        height: 844px;
+        max-height: calc(100vh - 80px);
+        border: 1px solid #9ca3af;
+        border-radius: 12px;
+        background: transparent;
+      }
+      .tpl-embed .tpl-toolbar {
+        display: none;
+      }
+      /* On the site #app-layout fills the viewport and scrolls itself. Under the toolbar, let
+         the document scroll instead (same look, and full-page screenshots see everything). */
+      .tpl-frame #app-layout {
+        height: auto;
+      }
+      .tpl-frame #app-layout > .grid {
+        overflow-y: visible;
+      }
+      .tpl-pane[hidden] {
+        display: none;
+      }
+      .tpl-source {
+        margin: 16px;
+        padding: 12px;
+        font: 13px/1.5 ui-monospace, monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+      }
+      .tpl-card {
+        padding: 16px 20px;
+      }
+    </style>
+    <!-- Tailwind Play CDN (Tailwind 3) so classes the draft introduces render. kit.css still
+         carries the site's own CSS; if the CDN is unreachable the preview uses kit.css alone. -->
+    <script src="https://cdn.tailwindcss.com/3.4.4"></script>
+    <!-- Site theme for the CDN. Kept in sync with tailwind.config.ts by check:template.
+         Preflight is off: kit.css already has it, and a second copy would override the site's
+         base styles. -->
+    <script type="application/json" id="tpl-tailwind-config">
+      {
+        "darkMode": [
+          "variant",
+          [
+            "@media (prefers-color-scheme: dark) { &:not(.kit-light *) }",
+            "&:is(.kit-dark *)"
+          ]
+        ],
+        "theme": { "extend": {} },
+        "corePlugins": { "preflight": false }
+      }
+    </script>
+    <script>
+      if (window.tailwind) {
+        window.tailwind.config = JSON.parse(
+          document.getElementById("tpl-tailwind-config").textContent,
+        );
+      }
+    </script>
+  </head>
+  <body>
+    <div class="tpl-toolbar" role="toolbar" aria-label="Preview options">
+      <div class="tpl-group" data-control="theme">
+        <span>Theme</span>
+        <button type="button" data-value="auto">Auto</button>
+        <button type="button" data-value="light">Light</button>
+        <button type="button" data-value="dark">Dark</button>
+      </div>
+      <div class="tpl-group" data-control="width">
+        <span>Width</span>
+        <button type="button" data-value="desktop">Desktop</button>
+        <button type="button" data-value="phone">Phone</button>
+      </div>
+      <div class="tpl-group" data-control="view">
+        <span>View</span>
+        <button type="button" data-value="article">Article</button>
+        <button type="button" data-value="card">Home card</button>
+        <button type="button" data-value="mdx">Raw MDX</button>
+        <button type="button" data-value="frontmatter">Frontmatter</button>
+      </div>
+      <div class="tpl-meta">
+        <strong id="tpl-slug">(loading)</strong> · kit <code id="tpl-version">?</code>
+      </div>
+      <div class="tpl-status" id="tpl-status" aria-live="polite"></div>
+    </div>
+
+    <div id="tpl-errors" class="tpl-errors" role="alert" hidden></div>
+
+    <div id="tpl-phone" class="tpl-phone" hidden></div>
+
+    <div id="tpl-frame" class="tpl-frame">
+      <div class="tpl-pane" data-view="article" id="tpl-article"></div>
+      <div class="tpl-pane" data-view="card" hidden>
+        <div class="tpl-card read-width" id="tpl-card"></div>
+      </div>
+      <div class="tpl-pane" data-view="mdx" hidden>
+        <pre class="tpl-source" id="tpl-mdx"></pre>
+      </div>
+      <div class="tpl-pane" data-view="frontmatter" hidden>
+        <pre class="tpl-source" id="tpl-frontmatter"></pre>
+      </div>
+    </div>
+
+    <script src="kit.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        var root = document.documentElement;
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var errors = [];
+
+        root.setAttribute("data-preview-state", "loading");
+
+        // ---------- error panel ----------
+
+        function showErrors() {
+          var panel = $("tpl-errors");
+          if (errors.length === 0) {
+            panel.hidden = true;
+            panel.textContent = "";
+            return;
+          }
+          panel.hidden = false;
+          panel.textContent = "";
+          var title = document.createElement("strong");
+          title.textContent =
+            errors.length === 1 ? "1 problem with this draft" : errors.length + " problems with this draft";
+          var list = document.createElement("ul");
+          errors.forEach(function (message) {
+            var item = document.createElement("li");
+            item.textContent = message;
+            list.appendChild(item);
+          });
+          panel.appendChild(title);
+          panel.appendChild(list);
+        }
+
+        function addError(message) {
+          errors.push(message);
+          showErrors();
+        }
+
+        window.addEventListener("error", function (event) {
+          if (event.target && event.target !== window && event.target.tagName) {
+            var url = event.target.src || event.target.href || "";
+            if (event.target.tagName === "SCRIPT" && /kit\.js$/.test(url)) {
+              addError("kit.js failed to load. Publish it next to index.html.");
+            }
+          }
+        }, true);
+
+        // ---------- toolbar ----------
+
+        // `?embed=1` is the copy of this page inside the phone frame: no toolbar, and the parent
+        // sends it the view and the theme to use.
+        var params = new URLSearchParams(location.search);
+        var embedded = params.get("embed") === "1";
+        var state = {
+          theme: "auto",
+          width: "desktop",
+          view: params.get("view") || "article",
+        };
+        var forcedTheme = embedded ? params.get("theme") || null : null;
+        if (embedded) root.classList.add("tpl-embed");
+
+        function viewerTheme() {
+          var value = root.getAttribute("data-theme");
+          return value === "dark" || value === "light" ? value : null;
+        }
+
+        // "light" / "dark", or null to follow the OS setting.
+        function effectiveTheme() {
+          if (embedded) return forcedTheme;
+          // "auto" follows the viewer's data-theme when it sets one, else the OS setting.
+          return state.theme === "auto" ? viewerTheme() : state.theme;
+        }
+
+        function phoneFrame() {
+          return $("tpl-phone").querySelector("iframe");
+        }
+
+        function tellPhone() {
+          var frame = phoneFrame();
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage(
+              { tplPreview: true, view: state.view, theme: effectiveTheme() },
+              "*",
+            );
+          }
+        }
+
+        function phoneUrl() {
+          return (
+            "index.html?embed=1&view=" +
+            encodeURIComponent(state.view) +
+            "&theme=" +
+            encodeURIComponent(effectiveTheme() || "")
+          );
+        }
+
+        function applyTheme() {
+          var effective = effectiveTheme();
+          root.classList.toggle("kit-dark", effective === "dark");
+          root.classList.toggle("kit-light", effective === "light");
+          tellPhone();
+        }
+
+        function applyWidth() {
+          var phone = state.width === "phone";
+          if (phone && !phoneFrame()) {
+            var frame = document.createElement("iframe");
+            frame.title = "Phone-width preview";
+            frame.src = phoneUrl();
+            frame.addEventListener("load", tellPhone);
+            $("tpl-phone").appendChild(frame);
+          }
+          $("tpl-phone").hidden = !phone;
+          $("tpl-frame").hidden = phone;
+        }
+
+        function applyView() {
+          var panes = document.querySelectorAll(".tpl-pane");
+          for (var i = 0; i < panes.length; i++) {
+            panes[i].hidden = panes[i].getAttribute("data-view") !== state.view;
+          }
+          tellPhone();
+        }
+
+        function syncButtons() {
+          var groups = document.querySelectorAll(".tpl-group[data-control]");
+          for (var i = 0; i < groups.length; i++) {
+            var control = groups[i].getAttribute("data-control");
+            var buttons = groups[i].querySelectorAll("button");
+            for (var j = 0; j < buttons.length; j++) {
+              buttons[j].setAttribute(
+                "aria-pressed",
+                String(buttons[j].getAttribute("data-value") === state[control]),
+              );
+            }
+          }
+        }
+
+        document.querySelector(".tpl-toolbar").addEventListener("click", function (event) {
+          var button = event.target.closest("button[data-value]");
+          if (!button) return;
+          var control = button.parentElement.getAttribute("data-control");
+          state[control] = button.getAttribute("data-value");
+          if (control === "theme") applyTheme();
+          if (control === "width") applyWidth();
+          if (control === "view") applyView();
+          syncButtons();
+        });
+
+        if (embedded) {
+          window.addEventListener("message", function (event) {
+            var data = event.data;
+            if (event.source !== window.parent || !data || data.tplPreview !== true) return;
+            forcedTheme = data.theme || null;
+            state.view = data.view;
+            applyTheme();
+            applyView();
+          });
+        }
+
+        // The viewer may set or change data-theme on <html>; "auto" keeps following it.
+        new MutationObserver(applyTheme).observe(root, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+
+        applyTheme();
+        applyWidth();
+        applyView();
+        syncButtons();
+
+        // Links in the preview point at the real site; the sandboxed frame cannot follow them.
+        $("tpl-frame").addEventListener("click", function (event) {
+          var link = event.target.closest("a[href]");
+          if (!link) return;
+          var href = link.getAttribute("href");
+          if (href.charAt(0) === "#") return;
+          event.preventDefault();
+          $("tpl-status").textContent = "Links are not followed in the preview: " + href;
+        });
+
+        // ---------- frontmatter (small YAML subset: key: scalar) ----------
+
+        function parseScalar(raw, lineNo) {
+          var value = raw.trim();
+          if (value === "" || value === "~" || value === "null") return null;
+          if (value.charAt(0) === '"') {
+            if (value.charAt(value.length - 1) !== '"' || value.length < 2) {
+              throw new Error("line " + lineNo + ": unterminated double-quoted string");
+            }
+            return JSON.parse(value);
+          }
+          if (value.charAt(0) === "'") {
+            if (value.charAt(value.length - 1) !== "'" || value.length < 2) {
+              throw new Error("line " + lineNo + ": unterminated single-quoted string");
+            }
+            return value.slice(1, -1).replace(/''/g, "'");
+          }
+          // Comments after a plain scalar.
+          value = value.replace(/\s+#.*$/, "");
+          if (value === "true") return true;
+          if (value === "false") return false;
+          if (/^[-+]?\d+(\.\d+)?$/.test(value)) return Number(value);
+          if (/^\d{4}-\d{2}-\d{2}([Tt ][\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/.test(value)) {
+            var date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + "T00:00:00Z" : value);
+            if (!isNaN(date.getTime())) return date;
+          }
+          if (/^[|>[{]/.test(value)) {
+            throw new Error(
+              "line " + lineNo + ": block scalars, lists and maps are not supported in frontmatter",
+            );
+          }
+          return value;
+        }
+
+        function splitFrontmatter(text) {
+          var normalised = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+          var match = /^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(normalised);
+          if (!match) {
+            throw new Error("article.mdx must start with a frontmatter block between --- lines");
+          }
+          var data = {};
+          match[1].split("\n").forEach(function (line, index) {
+            var lineNo = index + 2;
+            if (/^\s*(#.*)?$/.test(line)) return;
+            var pair = /^([A-Za-z_][\w-]*)\s*:(?:\s+(.*)|\s*)$/.exec(line);
+            if (!pair) throw new Error("line " + lineNo + ": expected `key: value`, got " + JSON.stringify(line));
+            data[pair[1]] = parseScalar(pair[2] || "", lineNo);
+          });
+          return { data: data, body: normalised.slice(match[0].length) };
+        }
+
+        function frontmatterForDisplay(data) {
+          var lines = [];
+          Object.keys(data).forEach(function (key) {
+            var value = data[key];
+            var shown =
+              value instanceof Date
+                ? value.toISOString().replace(/T00:00:00\.000Z$/, "")
+                : JSON.stringify(value);
+            lines.push(key + ": " + shown);
+          });
+          return lines.join("\n");
+        }
+
+        // ---------- loading ----------
+
+        function fetchText(path) {
+          return fetch(path).then(function (response) {
+            if (!response.ok) throw new Error(path + ": HTTP " + response.status);
+            return response.text();
+          });
+        }
+
+        // The artifact viewer answers 415 for some extensions (.mdx, .tsx when last checked), so
+        // each draft file also has a fallback name it can be published under: article.md and
+        // components/<Name>.tsx.txt. The spec names are tried first.
+        function fetchFirst(paths) {
+          return fetchText(paths[0]).catch(function (err) {
+            if (paths.length === 1) throw err;
+            return fetchFirst(paths.slice(1)).catch(function () {
+              throw err;
+            });
+          });
+        }
+
+        // Site paths map onto the artifact's own files: "/images/x.png" -> "images/x.png".
+        function resolveAsset(path) {
+          if (typeof path === "string" && path.charAt(0) === "/" && path.charAt(1) !== "/") {
+            return path.slice(1);
+          }
+          return path;
+        }
+
+        function load() {
+          return fetchText("manifest.json")
+            .then(function (text) {
+              var manifest;
+              try {
+                manifest = JSON.parse(text);
+              } catch (err) {
+                throw new Error("manifest.json: " + err.message);
+              }
+              var names = Array.isArray(manifest.components) ? manifest.components : [];
+              return Promise.all([
+                fetchFirst(["article.mdx", "article.md"]),
+                Promise.all(
+                  names.map(function (name) {
+                    var base = "components/" + name + ".tsx";
+                    return fetchFirst([base, base + ".txt"]).then(
+                      function (source) {
+                        return [name, source];
+                      },
+                      function (err) {
+                        addError("Component " + name + ": " + err.message);
+                        return null;
+                      },
+                    );
+                  }),
+                ),
+              ]).then(function (results) {
+                var components = {};
+                results[1].forEach(function (entry) {
+                  if (entry) components[entry[0]] = entry[1];
+                });
+                return { manifest: manifest, mdx: results[0], components: components };
+              });
+            });
+        }
+
+        function render(draft) {
+          var slug = typeof draft.manifest.slug === "string" ? draft.manifest.slug : "(no slug)";
+          $("tpl-slug").textContent = slug;
+          $("tpl-mdx").textContent = draft.mdx;
+
+          var parsed;
+          try {
+            parsed = splitFrontmatter(draft.mdx);
+          } catch (err) {
+            addError("Frontmatter: " + err.message);
+            parsed = { data: {}, body: draft.mdx };
+          }
+          var frontmatter = parsed.data;
+          $("tpl-frontmatter").textContent = frontmatterForDisplay(frontmatter);
+          if (typeof frontmatter.title !== "string" || frontmatter.title === "") {
+            addError("Frontmatter: title is missing");
+            frontmatter.title = frontmatter.title ? String(frontmatter.title) : "(untitled)";
+          }
+          if (frontmatter.title) document.title = frontmatter.title + " (draft preview)";
+
+          var kit = window.SiteKit;
+          if (!kit) {
+            if (errors.length === 0) addError("kit.js did not load (window.SiteKit is missing).");
+            return Promise.resolve();
+          }
+          $("tpl-version").textContent = kit.version;
+
+          try {
+            kit.renderListItem({ target: $("tpl-card"), frontmatter: frontmatter, slug: slug });
+          } catch (err) {
+            addError("Home card: " + (err && err.message ? err.message : String(err)));
+          }
+
+          return kit
+            .renderArticle({
+              target: $("tpl-article"),
+              source: parsed.body,
+              frontmatter: frontmatter,
+              components: draft.components,
+              resolveAsset: resolveAsset,
+            })
+            .then(function (result) {
+              result.errors.forEach(addError);
+            });
+        }
+
+        load()
+          .then(render)
+          .catch(function (err) {
+            addError(err && err.message ? err.message : String(err));
+          })
+          .then(function () {
+            root.setAttribute("data-preview-state", errors.length ? "error" : "ready");
+          });
+      })();
+    </script>
+  </body>
+</html>

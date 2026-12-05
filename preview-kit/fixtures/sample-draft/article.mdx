@@ -1,0 +1,49 @@
+---
+title: Previewing drafts where I write them
+description: Seeing a draft with the site's own components and styles before it becomes a pull request.
+faIcon: faEye
+date: 2026-12-05
+---
+
+Most of my articles start life as a scrappy markdown file. The words come quickly enough; what takes
+time is the loop of pasting the draft into the repo, running the dev server, spotting that a
+component looks wrong, and going back to the draft again.
+
+This article is about shortening that loop: drafting next to a preview that renders the article with
+the site's real components and styles, then turning the finished draft into a pull request in one step.
+
+## The loop
+
+![The draft, preview and pull request loop](/images/draft-preview-loop.svg)
+
+1. **Draft** the article and any new component it needs.
+2. **Preview** it rendered exactly as the site would render it, in light and dark, on a desktop
+   and a phone-sized screen.
+3. **Review** it there, then hand the files to a script that opens the pull request.
+
+The important word is _exactly_. A preview that is almost right teaches you to ignore it, so the
+preview bundles the same MDX components, plugins and CSS that the site's build uses.
+
+## A small checklist
+
+Before a draft leaves the preview I go through the same few questions. Tick them off as you read:
+
+<ReviewChecklist
+  items={[
+    "The title and description say what the reader gets",
+    "Every image has alt text",
+    "Code blocks have a language for highlighting",
+    "It reads well on a phone-sized screen",
+  ]}
+/>
+
+The checklist is itself a new component, written alongside this draft. It renders in the preview
+the same way it will once it lives in `src/app/components/`.
+
+## What the preview cannot tell you
+
+A preview shows how the article looks, not whether it is worth reading. That part is still up to me:
+
+```typescript:review.ts
+const ready = (draft: Draft) => draft.saysSomething && draft.isShortEnough;
+```

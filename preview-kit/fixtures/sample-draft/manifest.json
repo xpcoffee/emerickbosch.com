@@ -1,0 +1,5 @@
+{
+  "slug": "previewing-drafts",
+  "components": ["ReviewChecklist"],
+  "images": ["draft-preview-loop.svg"]
+}

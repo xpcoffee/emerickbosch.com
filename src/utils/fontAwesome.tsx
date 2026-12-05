@@ -12,6 +12,7 @@ import {
   faDesktop,
   faDna,
   faEuroSign,
+  faEye,
   faFileInvoiceDollar,
   faHammer,
   faHandHoldingUsd,
@@ -48,6 +49,7 @@ const ICONS = {
   faDesktop,
   faDna,
   faEuroSign,
+  faEye,
   faFileInvoiceDollar,
   faHammer,
   faHandHoldingUsd,
@@ -77,7 +79,8 @@ const ICONS = {
 
 export type FAIcon = keyof typeof ICONS;
 
-function isKnownIcon(name: string): name is FAIcon {
+/** Whether `name` is an icon this site bundles (see ICONS). */
+export function isKnownIcon(name: string): name is FAIcon {
   return Object.prototype.hasOwnProperty.call(ICONS, name);
 }
 

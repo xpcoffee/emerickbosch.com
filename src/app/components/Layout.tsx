@@ -8,6 +8,10 @@ import { EmojiLogo } from "./EmojiLogo";
 import { ThisIsMySite } from "./TagLine";
 import { Title } from "./Title";
 
+type LayoutProps = React.PropsWithChildren<{
+  toolPanelContents?: React.ReactNode;
+}>;
+
 /**
  * A server component: only ToolPanel (the contents toggle) ships JavaScript.
  *
@@ -17,15 +21,15 @@ import { Title } from "./Title";
  * Header: title | logo | about, on one row at every width.
  * Middle: optional contents panel (left, sticky, from lg) | content.
  * Footer: emoji | tagline | social.
+ *
+ * `LayoutContents` is everything inside the page `<body>`. `Layout` wraps it in `<body>`; the
+ * preview kit renders it into an existing element so it does not nest a second `<body>`.
  */
-const Layout = ({
-  children,
-  toolPanelContents,
-}: React.PropsWithChildren<{ toolPanelContents?: React.ReactNode }>) => {
+const LayoutContents = ({ children, toolPanelContents }: LayoutProps) => {
   const hasPanel = Boolean(toolPanelContents);
 
   return (
-    <body className={hasPanel ? "pb-16 lg:pb-0" : undefined}>
+    <div id="app-layout" className={hasPanel ? "pb-16 lg:pb-0" : undefined}>
       <header className="mx-auto grid w-full max-w-[900px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pt-4 md:px-5 md:pt-6">
         <Title className="justify-self-start" titleText="emerickbosch.com" />
         <Link
@@ -64,8 +68,16 @@ const Layout = ({
         <ThisIsMySite className="order-1 md:order-2" />
         <SocialInfo className="order-2 md:order-3" />
       </footer>
+    </div>
+  );
+};
+
+const Layout = (props: LayoutProps) => {
+  return (
+    <body>
+      <LayoutContents {...props} />
     </body>
   );
 };
 
-export { Layout };
+export { Layout, LayoutContents };
