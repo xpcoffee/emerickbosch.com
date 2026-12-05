@@ -41,3 +41,6 @@ things. Loop iterations may append under "Learned".
 - actionlint: `npx actionlint` doesn't work (npm package has no binary) and there's no docker
   daemon. `go install github.com/rhysd/actionlint/cmd/actionlint@latest` works (go is in
   `/usr/local/go/bin`, binary lands in `~/go/bin/actionlint`).
+- Playwright: the dev container's global playwright is 1.63.0 with a matching Chromium. If you add
+  `playwright` to devDependencies, pin it exactly to `1.63.0` so local runs keep finding the browser
+  (and CI's `playwright install` gets the same version).
