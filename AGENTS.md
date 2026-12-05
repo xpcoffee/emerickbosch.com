@@ -38,3 +38,6 @@ things. Loop iterations may append under "Learned".
   that every `className` class used in articles exists in built CSS.
 - MDX components map and remark/rehype plugins live in `src/mdx/` (shared by the site page and,
   later, the preview kit). Articles need no imports for these components.
+- actionlint: `npx actionlint` doesn't work (npm package has no binary) and there's no docker
+  daemon. `go install github.com/rhysd/actionlint/cmd/actionlint@latest` works (go is in
+  `/usr/local/go/bin`, binary lands in `~/go/bin/actionlint`).

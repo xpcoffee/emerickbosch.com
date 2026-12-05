@@ -20,7 +20,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
       except CSS hash which the snapshot normalises). (specs/content-model.md)
 - [x] 5. Extract `src/mdx/components.tsx` and `src/mdx/options.ts`; remove stale component
       imports from articles. Gate: `npm run check` with baseline unchanged. (specs/content-model.md)
-- [ ] 6. `.github/workflows/pr.yml`. Gate: actionlint (or YAML parse fallback) + `npm run check`. (specs/ci.md)
+- [x] 6. `.github/workflows/pr.yml`. Gate: actionlint (or YAML parse fallback) + `npm run check`. (specs/ci.md)
 - [ ] 7. `scripts/build-articles-index.ts` + `check:articles-index`. Gate: `npm run check`. (specs/preview-kit.md)
 - [ ] 8. `npm run build:kit` producing kit.js/kit.css with aliases; `check:kit-loads`.
       Gate: `npm run check`. (specs/preview-kit.md)
@@ -57,3 +57,8 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   `remarkPlugins` / `rehypePlugins`; `page.tsx` passes them to `MDXRemote` (still `tsx: true`).
   Removed `import ... from "../components"` (plus following blank line) from 8 articles; the
   `import MySvg` in gatsby-notes is inside a fenced code block, left alone. Baseline unchanged.
+- Task 6: `.github/workflows/pr.yml` (pull_request to master + workflow_dispatch; setup-node from
+  `.nvmrc` with npm cache; `npm ci`, `npx --yes playwright install --with-deps chromium`, build,
+  `npm run check`; `SKIP_ENV_VALIDATION=1` set job-wide). `playwright` is not yet a dependency, so
+  CI's `npx --yes` fetches it; once a later task adds it to devDependencies, npx uses that version.
+  Validated with real actionlint v1.7.12 (no errors).
