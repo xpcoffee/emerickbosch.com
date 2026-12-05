@@ -28,3 +28,7 @@ things. Loop iterations may append under "Learned".
   normalised (`scripts/lib/normalise.ts`). Refresh baseline with `npm run snapshot`.
 - Scripts in `scripts/` run with `tsx`; the package is ESM (`"type": "module"`), extensionless
   relative imports work.
+- `check.ts` only discovers `check:*`; scripts named `pending:*` are runnable by hand
+  (`npm run pending:x`) but excluded from `npm run check` until renamed.
+- Any edit under `src/` or to `package.json` makes `out/` stale, so the next build-dependent
+  check rebuilds (~1 min).

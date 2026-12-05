@@ -7,7 +7,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
 - [x] 1. Check harness: `scripts/check.ts`, `npm run check`, exclude build dirs in tsconfig,
       `scripts/snapshot-articles.ts` + `npm run snapshot`, `check:baseline`, commit `.baseline/`.
       Gate: `npm run check` passes on unchanged source. (specs/checks.md)
-- [ ] 2. Write `check:frontmatter` and `check:classes` only (no fixes).
+- [x] 2. Write `check:frontmatter` and `check:classes` only (no fixes).
       Gate: each fails on today's content for the documented reason (empty guid; mb-5/mb-8).
       Register them under `pending:frontmatter` / `pending:classes` so `npm run check` stays green;
       task 3 and 4 rename them to `check:*`. (specs/content-model.md)
@@ -39,3 +39,10 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   than articles/src/public/configs) and `repoRoot`/`outDir`; reuse it in later checks that need
   `out/`. Hash normalisation lives in `scripts/lib/normalise.ts`. Baseline has 62 pages
   (includes `404-id-not-found.html`); two clean builds compare equal.
+- Task 2: the zod schema already lives in `src/content/frontmatter.ts` (`frontmatterSchema`,
+  `Frontmatter`; transform fills `lastEdit` from `date`); `scripts/check-frontmatter.ts` imports it.
+  Task 3 only needs to wire it into `markdownUtils.ts` (drop `toFrontMatter` fallbacks), fix the
+  guid, and rename `pending:frontmatter` -> `check:frontmatter`. Note gray-matter parses the empty
+  `guid:` as `null`. `scripts/check-classes.ts` strips fenced/inline code before scanning and
+  calls `ensureBuild()`; today it reports `mb-5` (redux-unit-test-saga) and `mb-8` (monoids,
+  musical-modes, personal-tenets).
