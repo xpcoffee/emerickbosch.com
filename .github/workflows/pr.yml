@@ -23,7 +23,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          # Playwright 1.63 (used by the checks) needs Node >= 20; .nvmrc pins 18 for the
+          # CodeBuild deploy, which never runs Playwright.
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
