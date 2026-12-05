@@ -3,6 +3,7 @@ version: 0.2
 env:
   variables:
     S3_BUCKET_NAME: "emerickbosch.com"
+    CLOUDFRONT_DISTRIBUTION_ID: "E39D7N4LGIHOR2"
 
 phases:
   install:
