@@ -29,7 +29,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
 - [x] 10. `check:parity` over all articles. Gate: `npm run check`. (specs/preview-kit.md)
 - [x] 11. Template `preview-kit/template/index.html`, fixture `preview-kit/fixtures/sample-draft/`,
       `check:template` with CSP-serving static server. Gate: `npm run check`. (specs/article-template.md)
-- [ ] 12. `scripts/draft-to-repo.ts` + `check:draft-to-repo`. Gate: `npm run check`. (specs/draft-to-repo.md)
+- [x] 12. `scripts/draft-to-repo.ts` + `check:draft-to-repo`. Gate: `npm run check`. (specs/draft-to-repo.md)
 
 ## Notes
 
@@ -119,3 +119,16 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
 - Task 11: the site itself overflows horizontally at 390px when an article has wide content
   (grid column is `1fr` with min-content sizing; e.g. monoids' grid is 940px wide). The phone
   preview shows this faithfully, including for the fixture (480px SVG, long code line).
+- Task 12: `scripts/draft-to-repo.ts` exports `draftToRepo(draftDir, { root, update, today })`
+  and `registerComponents()`; CLI `npm run draft-to-repo -- <draft-dir> [--update]`. Reads
+  slug/components/images from `manifest.json`; accepts `article.mdx|article.md` and
+  `components/<Name>.tsx|.tsx.txt` (both present with different text is an error). Frontmatter is
+  edited line-by-line (keeps the draft's formatting): `date`/`lastEdit`/`guid` set, then validated
+  with `frontmatterSchema`. All refusals are collected before anything is written. Draft components
+  are registered after a `// Draft components (added by draft-to-repo), alphabetical:` comment in
+  `mdxComponents` (inserted on first use; draft imports sorted after the last import). Beyond the
+  spec: a component using hooks or `on*={...}` handlers gets `"use client";` prepended (the fixture's
+  `ReviewChecklist` uses `useState`, and articles render as server components, so `next build` would
+  fail otherwise); a warning is printed. `check:draft-to-repo` (~45s) copies the repo to two temp
+  dirs (node_modules symlinked; `next build` works with that), compares both runs ignoring the guid
+  line, tests refusal and `--update`, builds one copy, and asserts `git status` is unchanged.

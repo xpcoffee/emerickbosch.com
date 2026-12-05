@@ -65,3 +65,9 @@ things. Loop iterations may append under "Learned".
 - Artifact viewer: `.mdx`/`.tsx` files are not fetchable (415); publish drafts as `article.md` and
   `components/<Name>.tsx.txt` (the template tries both). `npm run build:artifact -- <draft> <out>`
   assembles the folder; add `--viewer-names` for the publishable names.
+- `npm run draft-to-repo -- <draft-dir> [--update]` writes a draft into the repo; it adds
+  `"use client"` to draft components that use hooks/handlers. `npx tsx -e` / tsx files outside
+  the repo run as CJS and fail on imports of scripts with top-level await; put scratch scripts
+  inside the repo (and delete them).
+- A repo copy with `node_modules` symlinked builds fine with `npm run build` (used by
+  `check:draft-to-repo`).
