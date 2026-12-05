@@ -13,7 +13,7 @@
     "check": "tsx scripts/check.ts",
     "check:baseline": "tsx scripts/check-baseline.ts",
     "check:frontmatter": "tsx scripts/check-frontmatter.ts",
-    "pending:classes": "tsx scripts/check-classes.ts",
+    "check:classes": "tsx scripts/check-classes.ts",
     "snapshot": "tsx scripts/snapshot-articles.ts"
   },
   "dependencies": {

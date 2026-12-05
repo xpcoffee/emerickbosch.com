@@ -15,7 +15,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
       invalid frontmatter; new guid for routing-help-requests; rename to `check:frontmatter`;
       refresh baseline (expected: 404-id-not-found page gone, new permalink page).
       Gate: `npm run check`. (specs/content-model.md)
-- [ ] 4. Tailwind content globs include articles; rename to `check:classes`.
+- [x] 4. Tailwind content globs include articles; rename to `check:classes`.
       Gate: `npm run check` (baseline must still pass: only CSS changes, not article HTML,
       except CSS hash which the snapshot normalises). (specs/content-model.md)
 - [ ] 5. Extract `src/mdx/components.tsx` and `src/mdx/options.ts`; remove stale component
@@ -51,3 +51,5 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   `FrontMatter` type is now `Frontmatter & { id }` (`id` = guid, kept for existing consumers).
   routing-help-requests guid = `3f38068c-b34b-497d-b421-7ae3f5e36075`. Baseline refreshed: only
   change was `404-id-not-found.html` removed and `3f38068c-....html` added (still 62 pages).
+- Task 4: `tailwind.config.ts` content now `["./src/**/*.tsx", "./articles/**/*.mdx"]`;
+  `check:classes` passes (69 class usages). Baseline unchanged (62 pages) with no snapshot refresh.
