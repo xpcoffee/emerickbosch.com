@@ -1,75 +1,73 @@
-"use client";
-
 import React from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { ToolPanel } from "./ToolPanel";
 import { SocialInfo } from "./SocialInfo";
 import { AboutLink } from "./AboutLink";
 import { EmojiLogo } from "./EmojiLogo";
 import { ThisIsMySite } from "./TagLine";
 import { Title } from "./Title";
-import Link from "next/link";
-import Image from "next/image";
-import { config } from "@fortawesome/fontawesome-svg-core";
-import "@fortawesome/fontawesome-svg-core/styles.css";
-
-// Load fortawesome to prevent icons flashing on load
-// https://github.com/FortAwesome/react-fontawesome/issues/234
-config.autoAddCss = false;
 
 type LayoutProps = React.PropsWithChildren<{
   toolPanelContents?: React.ReactNode;
 }>;
 
 /**
- * On smaller screens, the layout is verticle (single column grid)
+ * A server component: only ToolPanel (the contents toggle) ships JavaScript.
  *
- * After the md breakpoint, the grid layout is as follows:
+ * The document itself scrolls (no fixed-height inner scroll box), so phones get
+ * native behaviour: collapsing address bar, tap-to-top and scroll restoration.
  *
- *         Col1       Col2     Col3     Col4        Col5
- * Row 1 |           | title | logo  | about me |            |
- * Row 2 |           |     horizontal line      |  margin    |
- * Row 2 | toolpanel |         content          |  (unused)  |
- * Row 4 |           | emoji |  tag  |  social  |            |
+ * Header: title | logo | about, on one row at every width.
+ * Middle: optional contents panel (left, sticky, from lg) | content.
+ * Footer: emoji | tagline | social.
  *
  * `LayoutContents` is everything inside the page `<body>`. `Layout` wraps it in `<body>`; the
  * preview kit renders it into an existing element so it does not nest a second `<body>`.
  */
 const LayoutContents = ({ children, toolPanelContents }: LayoutProps) => {
+  const hasPanel = Boolean(toolPanelContents);
+
   return (
-    <div id="app-layout" className="flex justify-center">
-      <div className="grid-device md:grid-desktop my-5 grid flex-1 gap-5 overflow-y-scroll">
-        <Title
-          className="order-1 justify-self-center font-serif md:col-span-2 md:col-start-2 md:col-end-2 md:row-start-1 md:row-end-1 md:self-center md:justify-self-start"
-          titleText="emerickbosch.com"
-        />
+    <div id="app-layout" className={hasPanel ? "pb-16 lg:pb-0" : undefined}>
+      <header className="mx-auto grid w-full max-w-[900px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pt-4 md:px-5 md:pt-6">
+        <Title className="justify-self-start" titleText="emerickbosch.com" />
         <Link
-          className="order-2 justify-self-center md:col-start-3 md:col-end-3 md:row-start-1 md:row-end-1 dark:rounded-full dark:border-2 dark:border-slate-300"
+          className="justify-self-center dark:rounded-full dark:border-2 dark:border-slate-300"
           href="/"
+          aria-label="Home"
         >
           <Image
             alt="xpcoffee icon"
             height="45"
             width="45"
             src="/xpcoffee-icon.svg"
+            className="h-9 w-9 md:h-[45px] md:w-[45px]"
             priority
           />
         </Link>
-        <ThisIsMySite className="order-3 md:col-start-3 md:col-end-3 md:row-start-4 md:row-end-4 md:self-center" />
-        <hr className="hidden md:col-start-2 md:col-end-5 md:row-start-2 md:row-end-2 md:block"></hr>
-        {toolPanelContents && (
-          <ToolPanel className="order-4 md:col-start-1 md:col-end-2 md:row-start-2 md:row-end-4">
-            {toolPanelContents}
-          </ToolPanel>
-        )}
-        <div className="order-5 self-start py-5 md:col-start-2 md:col-end-5 md:row-start-3 md:row-end-3 md:flex md:justify-center">
-          <main className="read-width m-5 text-gray-800 dark:text-gray-400">
-            {children}
-          </main>
-        </div>
-        <AboutLink className="order-6 justify-self-center md:col-start-4 md:col-end-4 md:row-start-1 md:row-end-1 md:self-center md:justify-self-end" />
-        <SocialInfo className="order-7 md:col-start-4 md:col-end-4 md:row-start-4 md:row-end-4 md:my-3 md:justify-self-end" />
-        <EmojiLogo className="order-8 mb-20 md:col-start-2 md:col-end-2 md:row-start-4 md:row-end-4 md:mb-0 md:self-center md:justify-self-start" />
+        <AboutLink className="justify-self-end" />
+      </header>
+      <hr className="mx-auto mt-4 hidden max-w-[900px] md:block" />
+
+      <div
+        className={
+          hasPanel
+            ? "lg:grid lg:grid-cols-[minmax(240px,1fr)_minmax(0,900px)_minmax(0,1fr)] lg:gap-5"
+            : undefined
+        }
+      >
+        {hasPanel && <ToolPanel>{toolPanelContents}</ToolPanel>}
+        <main className="read-width mx-auto w-full px-5 py-5 text-gray-800 md:py-8 dark:text-gray-400">
+          {children}
+        </main>
       </div>
+
+      <footer className="mx-auto flex w-full max-w-[900px] flex-col items-center gap-5 px-5 py-8 md:flex-row md:justify-between md:gap-3">
+        <EmojiLogo className="order-3 md:order-1" />
+        <ThisIsMySite className="order-1 md:order-2" />
+        <SocialInfo className="order-2 md:order-3" />
+      </footer>
     </div>
   );
 };

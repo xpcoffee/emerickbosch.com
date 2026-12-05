@@ -10,7 +10,7 @@ Schema (zod), in `src/content/frontmatter.ts`, used by `src/utils/markdownUtils.
 | `description` | string | required, non-empty |
 | `date` | date | required (YAML date) |
 | `lastEdit` | date | optional, defaults to `date` |
-| `faIcon` | string | required, must be an export of `@fortawesome/free-solid-svg-icons` |
+| `faIcon` | string | required, must be an icon listed in `ICONS` in `src/utils/fontAwesome.tsx` (a `@fortawesome/free-solid-svg-icons` export imported there) |
 | `guid` | string | required, UUID v4 |
 | `tocDepth` | number | optional, ignored for now |
 

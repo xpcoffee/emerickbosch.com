@@ -3,11 +3,14 @@ import { mdxComponents } from "~/mdx/components";
 import { rehypePlugins, remarkPlugins } from "~/mdx/options";
 import {
   getMarkdownContentForSlug,
+  getMarkdownHeadings,
   getMarkdownMetadata,
 } from "~/utils/markdownUtils";
 import { Layout } from "~/app/components/Layout";
 import { getIcon } from "~/utils/fontAwesome";
 import ArticleRedirect from "~/app/components/ArticleRedirect";
+import SizedArticleImage from "~/mdx/SizedArticleImage";
+import { ArticleHeadings } from "~/app/components/ArticleHeadings";
 import "~/styles/prism.css";
 
 type Props = {
@@ -38,8 +41,13 @@ const Article = ({ params }: Props) => {
     },
   };
 
+  // Only long articles get a contents panel.
+  const headings = getMarkdownHeadings(article.content);
+  const contents =
+    headings.length >= 3 ? <ArticleHeadings headings={headings} /> : undefined;
+
   return (
-    <Layout>
+    <Layout toolPanelContents={contents}>
       <article>
         <h1>
           {icon}
@@ -48,7 +56,7 @@ const Article = ({ params }: Props) => {
         <MDXRemote
           source={article.content}
           options={mdxOptions}
-          components={mdxComponents}
+          components={siteComponents}
         />
       </article>
     </Layout>
@@ -96,4 +104,11 @@ export const generateMetadata = ({ params }: Props) => {
       ],
     },
   };
+};
+
+/** Shared article components, with images sized from public/ at build time. */
+const siteComponents = {
+  ...mdxComponents,
+  img: SizedArticleImage,
+  ArticleImage: SizedArticleImage,
 };

@@ -1,42 +1,17 @@
-"use client";
-
-import React, { useMemo } from "react";
+import React from "react";
 import { Layout } from "~/app/components/Layout";
+import { AboutImage } from "~/app/components/AboutImage";
 import Link from "next/link";
-import Image from "next/image";
 
 const AboutPage = () => {
-  const showSnek = useMemo(() => Math.floor(Date.now() / 1000) % 5 > 2, []);
-  const image = useMemo(() => {
-    return showSnek ? (
-      <Image
-        alt="a snek"
-        className="my-5 rounded-3xl"
-        height={150}
-        width={150}
-        src=""
-        overrideSrc="/images/angry-snek.jpg"
-        priority
-      />
-    ) : (
-      <Image
-        alt="picture of Emerick Bosch"
-        className="my-5 rounded-3xl"
-        height={150}
-        width={150}
-        src=""
-        overrideSrc="/images/emerick-bosch.jpg"
-        priority
-      />
-    );
-  }, [showSnek]);
-
   return (
     <Layout>
       <div className="flex justify-center text-center">
         <div style={{ maxWidth: "800px" }} className="w-9/12">
           <h2>Hi, there! 👋</h2>
-          <div className="flex justify-center">{image}</div>
+          <div className="flex justify-center">
+            <AboutImage />
+          </div>
           <p>I am Emerick; you can also call me Rick.</p>
           <p>
             I build software systems. I strive to build them to leave a positive

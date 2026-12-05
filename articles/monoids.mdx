@@ -41,7 +41,7 @@ Lets start with a set of blocks that we want to compose together:
 
 
 <figure className="flex flex-col items-center">
-<img src="/images/so-you-want-to-compose.png" />
+<ArticleImage src="/images/so-you-want-to-compose.webp" />
 </figure>
 
 First up, we need an operation that can compose just two elements.
@@ -51,7 +51,7 @@ This operation that can compose two elements is called **the monoidal product**
 and we'll use the symbol **⊗** represent this composition e.g. using the monoidal product to compose A and B into C is written like this `A ⊗ B = C`
 
 <figure className="flex flex-col items-center">
-<img src="/images/monoidal-product.png" />
+<ArticleImage src="/images/monoidal-product.webp" />
 </figure>
 
 For our product to work consistently, we also need to consider the blocks themselves. Notice how the LEGO blocks share attributes that allow them to be composed together: they have studs on the top and a structure on the bottom that can clip onto studs.
@@ -77,7 +77,7 @@ This conceptually allows us to keep composing items together infinitely.
 </span>
 
 <figure className="flex flex-col items-center">
-<img src="/images/further-composed.png" />
+<ArticleImage src="/images/further-composed.webp" />
 <figcaption>First condition for a monoid: we need a **monoidal product** that **takes two items in a set** and **returns an item in the same set**.</figcaption>
 </figure>
 
@@ -88,14 +88,14 @@ We now have the core of a system that allows composability, but we need to defin
 The first of these is that we want to be able to perform compositions in any order. The picture below shows how two different composition orders for `A ⊗ B ⊗ C ⊗ D` result in the same end composition.
 
 <figure className="flex flex-col items-center">
-<img src="/images/associativity.png" />
+<ArticleImage src="/images/associativity.webp" />
 </figure>
 
 Why is this a useful property to have in our system? It allows us to break up work. For example: if you have multiple people helping you build `(A ⊗ B) ⊗ (C ⊗ D)`, you can have person 1 do `(A ⊗ B)`, person 2 can do `(C ⊗ D)` and person 3 can take the results from person 1 and person 2 and compose them together into the final result. This is the key principle behind assembly lines in factories and parallel processing in software systems. This property of not caring for which operation is performed first is called **associativity**.
 
 An important note here that the "position" of the items still makes a difference: `A ⊗ B` is not the same as `B ⊗ A`. The above is about the order in which you perform the monoidal product.
 <figure className="flex flex-col items-center">
-<img src="/images/ab-not-ba.png" />
+<ArticleImage src="/images/ab-not-ba.webp" />
 <figcaption>Second condition for a monoid: the monoidal product must be **associative**.</figcaption>
 </figure>
 
