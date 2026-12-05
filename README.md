@@ -71,4 +71,11 @@ The website is built/deployed using AWS CodePipeline.
 git push origin master
 ```
 
+CloudFront compression, caching and the deploy's invalidation permission are set up once with:
+
+```bash
+scripts/configure-aws.sh          # preview
+scripts/configure-aws.sh --apply  # make the changes
+```
+
 For more information on/around deployments, see [the wiki](https://github.com/xpcoffee/emerickbosch.com/wiki/Runbook).
