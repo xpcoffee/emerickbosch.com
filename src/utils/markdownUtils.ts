@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { frontmatterSchema, type Frontmatter } from "~/content/frontmatter";
 
 const ARTICLES_DIR = "articles";
 
@@ -12,7 +13,7 @@ export function getMarkdownMetadata() {
     const matterResult = matter(contents);
 
     return {
-      ...toFrontMatter(matterResult.data),
+      ...toFrontMatter(matterResult.data, filename),
       slug,
     };
   }
@@ -37,7 +38,7 @@ export function getMarkdownContentForSlug(slug: string) {
   const fileName = slugToFilename(slug);
   const contents = fs.readFileSync(path.join(ARTICLES_DIR, fileName), "utf8");
   const matterResult = matter(contents);
-  const frontMatter = toFrontMatter(matterResult.data);
+  const frontMatter = toFrontMatter(matterResult.data, fileName);
 
   return {
     frontMatter,
@@ -45,33 +46,21 @@ export function getMarkdownContentForSlug(slug: string) {
   };
 }
 
-export type FrontMatter = {
-  id: string;
-  title: string;
-  description: string;
-  faIcon: string;
-  date: Date;
-  lastEdit: Date;
-};
+/** Article frontmatter as used by the site: the validated schema plus `id` (the guid permalink). */
+export type FrontMatter = Frontmatter & { id: string };
 
-function toFrontMatter(data: Record<string, unknown>): FrontMatter {
-  return {
-    id: typeof data.guid == "string" ? data.guid : "404-id-not-found",
-    title: typeof data.title == "string" ? data.title : "unknown article",
-    description:
-      typeof data.description == "string"
-        ? data.description
-        : "unknown description",
-    faIcon: typeof data.faIcon == "string" ? data.faIcon : "faHome",
-    date:
-      typeof data.date == "object" && data.date instanceof Date
-        ? data.date
-        : new Date(),
-    lastEdit:
-      typeof data.lastEdit == "object" && data.lastEdit instanceof Date
-        ? data.lastEdit
-        : new Date(),
-  };
+/** Validates frontmatter; throws with the file name and the zod error when it does not match. */
+function toFrontMatter(
+  data: Record<string, unknown>,
+  fileName: string,
+): FrontMatter {
+  const result = frontmatterSchema.safeParse(data);
+  if (!result.success) {
+    throw new Error(
+      `Invalid frontmatter in ${path.join(ARTICLES_DIR, fileName)}:\n${result.error.toString()}`,
+    );
+  }
+  return { ...result.data, id: result.data.guid };
 }
 
 const slugToFilename = (slug: string): string => {
