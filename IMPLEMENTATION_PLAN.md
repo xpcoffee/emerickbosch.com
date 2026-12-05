@@ -1,0 +1,36 @@
+# Implementation plan
+
+Loop rules are in PROMPT.md. One task per iteration, top unchecked first.
+Each task names its gate: the check that must pass before committing.
+Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bottom.
+
+- [ ] 1. Check harness: `scripts/check.ts`, `npm run check`, exclude build dirs in tsconfig,
+      `scripts/snapshot-articles.ts` + `npm run snapshot`, `check:baseline`, commit `.baseline/`.
+      Gate: `npm run check` passes on unchanged source. (specs/checks.md)
+- [ ] 2. Write `check:frontmatter` and `check:classes` only (no fixes).
+      Gate: each fails on today's content for the documented reason (empty guid; mb-5/mb-8).
+      Register them under `pending:frontmatter` / `pending:classes` so `npm run check` stays green;
+      task 3 and 4 rename them to `check:*`. (specs/content-model.md)
+- [ ] 3. Frontmatter schema in `src/content/frontmatter.ts`, used by markdownUtils; build fails on
+      invalid frontmatter; new guid for routing-help-requests; rename to `check:frontmatter`;
+      refresh baseline (expected: 404-id-not-found page gone, new permalink page).
+      Gate: `npm run check`. (specs/content-model.md)
+- [ ] 4. Tailwind content globs include articles; rename to `check:classes`.
+      Gate: `npm run check` (baseline must still pass: only CSS changes, not article HTML,
+      except CSS hash which the snapshot normalises). (specs/content-model.md)
+- [ ] 5. Extract `src/mdx/components.tsx` and `src/mdx/options.ts`; remove stale component
+      imports from articles. Gate: `npm run check` with baseline unchanged. (specs/content-model.md)
+- [ ] 6. `.github/workflows/pr.yml`. Gate: actionlint (or YAML parse fallback) + `npm run check`. (specs/ci.md)
+- [ ] 7. `scripts/build-articles-index.ts` + `check:articles-index`. Gate: `npm run check`. (specs/preview-kit.md)
+- [ ] 8. `npm run build:kit` producing kit.js/kit.css with aliases; `check:kit-loads`.
+      Gate: `npm run check`. (specs/preview-kit.md)
+- [ ] 9. `SiteKit.renderArticle`, `renderListItem`, `compileComponent`; `check:kit-smoke`.
+      Gate: `npm run check`. (specs/preview-kit.md)
+- [ ] 10. `check:parity` over all articles. Gate: `npm run check`. (specs/preview-kit.md)
+- [ ] 11. Template `preview-kit/template/index.html`, fixture `preview-kit/fixtures/sample-draft/`,
+      `check:template` with CSP-serving static server. Gate: `npm run check`. (specs/article-template.md)
+- [ ] 12. `scripts/draft-to-repo.ts` + `check:draft-to-repo`. Gate: `npm run check`. (specs/draft-to-repo.md)
+
+## Notes
+
+(Iterations append short notes here: blockers, follow-up tasks, things the next iteration must know.)

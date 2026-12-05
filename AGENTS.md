@@ -1,0 +1,24 @@
+# AGENTS.md
+
+Operational notes for agents working in this repo. Keep it short; only facts about how to run
+things. Loop iterations may append under "Learned".
+
+## Commands
+
+- Install: `npm ci` (Node 22 works locally; `.nvmrc` says 18 for CodeBuild).
+- Build: `SKIP_ENV_VALIDATION=1 npm run build` (Next static export to `out/`, then feeds). ~1 min.
+- Type check: `npx tsc --noEmit`. Fails on `out/` JS unless build dirs are excluded in tsconfig.
+- Lint: not configured (`next lint` asks interactively). Don't run it.
+- Checks: `npm run check` (after task 1).
+- Browser: Playwright + Chromium are preinstalled in the dev container. `require('playwright')`
+  works; `chromium.launch()` needs no options. Never run `playwright install` locally.
+
+## Layout
+
+- Articles: `articles/<slug>.mdx`. Rendering: `src/app/articles/[slug]/page.tsx` (next-mdx-remote/rsc).
+- Components: `src/app/components/`. Styles: `src/styles/globals.css`, `prism.css`, Tailwind 3.4.
+- Path alias `~/*` → `src/*`.
+- Deploy: AWS CodeBuild on push to master (`buildspec.yaml`). Never push to master.
+
+## Learned
+
