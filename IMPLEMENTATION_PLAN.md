@@ -22,7 +22,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
       imports from articles. Gate: `npm run check` with baseline unchanged. (specs/content-model.md)
 - [x] 6. `.github/workflows/pr.yml`. Gate: actionlint (or YAML parse fallback) + `npm run check`. (specs/ci.md)
 - [x] 7. `scripts/build-articles-index.ts` + `check:articles-index`. Gate: `npm run check`. (specs/preview-kit.md)
-- [ ] 8. `npm run build:kit` producing kit.js/kit.css with aliases; `check:kit-loads`.
+- [x] 8. `npm run build:kit` producing kit.js/kit.css with aliases; `check:kit-loads`.
       Gate: `npm run check`. (specs/preview-kit.md)
 - [ ] 9. `SiteKit.renderArticle`, `renderListItem`, `compileComponent`; `check:kit-smoke`.
       Gate: `npm run check`. (specs/preview-kit.md)
@@ -67,3 +67,19 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   `datesToIso()`; npm script `build:articles-index`. `build:kit` (task 8) should call
   `buildArticlesIndex()` before bundling. `check:articles-index` regenerates then compares the
   file on disk with `getMarkdownMetadata()` (deepStrictEqual). `/preview-kit/dist/` gitignored.
+- Task 8: `scripts/build-kit.ts` exports `buildKit()` (writes articles-index.json, kit.js, kit.css;
+  returns the git short sha) plus `kitJsPath`/`kitCssPath`; takes ~2s, so checks just call it.
+  Kit sources in `preview-kit/src/`: `kit.tsx` (entry, sets `window.SiteKit`), `compile.ts`
+  (sucrase `compileComponent` + require shim; site components come from the generated
+  `virtual:site-components` module), `assets.ts` (resolveAsset context), `shims/` (next/link,
+  next/image, markdownUtils from `virtual:articles-index`). Because `check:kit-loads` needs
+  `renderArticle`, it is already fully implemented (draft components, resolveAsset for
+  img/Image/`/images/` links, MDX/compile/render errors returned and shown in the target) and was
+  tried by hand on all 31 articles (no errors, h1 = title). Task 9 still has to: expose
+  `compileComponent` on `SiteKit` (it exists in `compile.ts`), add `renderListItem`, and write
+  `check:kit-smoke`. `Layout.tsx` now exports `LayoutContents` (Layout = `<body>` + it).
+  That edit changed the page chunk hash inside the RSC payload (`static/chunks/...` without the
+  `/_next/` prefix), which the normaliser missed; `normaliseHtml` now covers that form and
+  `check:baseline` normalises the baseline side too (idempotent), so `.baseline/` is unchanged.
+  Added devDependencies: esbuild, sucrase, `@mdx-js/mdx` pinned to 3.0.1 (same as
+  next-mdx-remote; `^` would have bumped the site's MDX to 3.1.1), playwright 1.63.0.

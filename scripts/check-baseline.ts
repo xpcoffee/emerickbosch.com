@@ -29,7 +29,9 @@ for (const file of built) {
     continue;
   }
   const actual = normaliseHtml(readFileSync(path.join(builtDir, file), "utf8"));
-  const expected = readFileSync(path.join(baselineDir, file), "utf8");
+  // Baseline files were normalised when snapshotted; normalising again picks up hash patterns
+  // the normaliser learned since (it is idempotent).
+  const expected = normaliseHtml(readFileSync(path.join(baselineDir, file), "utf8"));
   if (actual !== expected) problems.push(`differs: ${file}`);
 }
 

@@ -46,3 +46,10 @@ things. Loop iterations may append under "Learned".
   (and CI's `playwright install` gets the same version).
 - `src/utils/markdownUtils.ts` reads the relative `articles/` dir, so scripts calling it must
   `process.chdir(repoRoot)` first. tsx resolves the `~/*` alias from tsconfig in scripts.
+- Preview kit: `npm run build:kit` (~2s) writes `preview-kit/dist/{kit.js,kit.css,articles-index.json}`.
+  Importing `tailwind.config.ts` from a tsx script fails (`tailwindcss/defaultTheme` named export
+  under ESM); pass the config path to the `tailwindcss` postcss plugin instead.
+- Sucrase's `typescript` transform drops unused imports, so a disallowed import in a draft only
+  errors when it is used.
+- Editing a client component (e.g. `Layout.tsx`) changes chunk hashes in the RSC payload;
+  `normaliseHtml` handles them, so `check:baseline` still compares only real HTML changes.
