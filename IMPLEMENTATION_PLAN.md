@@ -24,7 +24,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
 - [x] 7. `scripts/build-articles-index.ts` + `check:articles-index`. Gate: `npm run check`. (specs/preview-kit.md)
 - [x] 8. `npm run build:kit` producing kit.js/kit.css with aliases; `check:kit-loads`.
       Gate: `npm run check`. (specs/preview-kit.md)
-- [ ] 9. `SiteKit.renderArticle`, `renderListItem`, `compileComponent`; `check:kit-smoke`.
+- [x] 9. `SiteKit.renderArticle`, `renderListItem`, `compileComponent`; `check:kit-smoke`.
       Gate: `npm run check`. (specs/preview-kit.md)
 - [ ] 10. `check:parity` over all articles. Gate: `npm run check`. (specs/preview-kit.md)
 - [ ] 11. Template `preview-kit/template/index.html`, fixture `preview-kit/fixtures/sample-draft/`,
@@ -83,3 +83,11 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   `check:baseline` normalises the baseline side too (idempotent), so `.baseline/` is unchanged.
   Added devDependencies: esbuild, sucrase, `@mdx-js/mdx` pinned to 3.0.1 (same as
   next-mdx-remote; `^` would have bumped the site's MDX to 3.1.1), playwright 1.63.0.
+- Task 9: `SiteKit` now exposes `renderArticle`, `renderListItem`, `compileComponent`, `version`.
+  `renderListItem` renders `ArticleListItem` (the real home card); a `<ul>`/`<ol>` target gets the
+  `<li>` directly, any other target gets the home page's `<ul className="ml-0 mt-3 list-none">`
+  around it. Dates may be strings or `Date`s; `lastEdit` falls back to `date`.
+  `check:kit-smoke` (`scripts/check-kit-smoke.ts`) reads articles with gray-matter, renders each in
+  one Chromium page (fresh target div per article), and also checks list cards and a draft
+  component (allowed import compiles/renders; `import fs` is rejected). Task 10 can reuse its
+  page setup and render loop for `check:parity`.

@@ -11,6 +11,7 @@ import { evaluate } from "@mdx-js/mdx";
 import { mdxComponents } from "~/mdx/components";
 import { rehypePlugins, remarkPlugins } from "~/mdx/options";
 import { LayoutContents } from "~/app/components/Layout";
+import { ArticleListItem } from "~/app/components/ArticleListItem";
 import { getIcon } from "~/utils/fontAwesome";
 import { AssetResolverContext, resolveHref, type ResolveAsset } from "./assets";
 import { compileComponent } from "./compile";
@@ -184,8 +185,58 @@ async function renderArticle(
   return { errors };
 }
 
+export type RenderListItemOptions = {
+  /** Element to render into. A `<ul>`/`<ol>` receives the `<li>` directly; anything else gets
+   * the home page's `<ul>` around it. */
+  target: HTMLElement;
+  frontmatter: {
+    title: string;
+    description?: string;
+    faIcon?: string;
+    date?: string | Date;
+    lastEdit?: string | Date;
+    [k: string]: unknown;
+  };
+  slug: string;
+};
+
+/** Frontmatter dates arrive as `Date` objects or strings (YAML/JSON); invalid ones are dropped. */
+function toDate(value: unknown): Date | undefined {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? undefined : value;
+  if (typeof value === "string" || typeof value === "number") {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? undefined : date;
+  }
+  return undefined;
+}
+
+/** Renders the home page card for an article, as `src/app/page.tsx` does for each entry. */
+function renderListItem(opts: RenderListItemOptions): void {
+  const { target, frontmatter, slug } = opts;
+  const description =
+    typeof frontmatter.description === "string" ? frontmatter.description : undefined;
+  // Same default as the frontmatter schema: lastEdit falls back to date.
+  const lastEdit = toDate(frontmatter.lastEdit) ?? toDate(frontmatter.date);
+  const item = (
+    <ArticleListItem
+      articlePath={slug}
+      title={frontmatter.title}
+      description={description}
+      faIconName={frontmatter.faIcon}
+      lastEdit={lastEdit}
+    />
+  );
+  const isList = target.tagName === "UL" || target.tagName === "OL";
+  const root = rootFor(target);
+  flushSync(() =>
+    root.render(isList ? item : <ul className="ml-0 mt-3 list-none">{item}</ul>),
+  );
+}
+
 const SiteKit = {
   renderArticle,
+  renderListItem,
+  compileComponent,
   version: __KIT_VERSION__,
 };
 

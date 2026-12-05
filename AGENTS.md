@@ -53,3 +53,5 @@ things. Loop iterations may append under "Learned".
   errors when it is used.
 - Editing a client component (e.g. `Layout.tsx`) changes chunk hashes in the RSC payload;
   `normaliseHtml` handles them, so `check:baseline` still compares only real HTML changes.
+- `window.SiteKit` is typed globally (declared in `preview-kit/src/kit.tsx`, included by tsc), so
+  `page.evaluate` callbacks in `scripts/` can call `window.SiteKit.*` without casts.
