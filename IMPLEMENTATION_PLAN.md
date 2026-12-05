@@ -18,7 +18,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
 - [x] 4. Tailwind content globs include articles; rename to `check:classes`.
       Gate: `npm run check` (baseline must still pass: only CSS changes, not article HTML,
       except CSS hash which the snapshot normalises). (specs/content-model.md)
-- [ ] 5. Extract `src/mdx/components.tsx` and `src/mdx/options.ts`; remove stale component
+- [x] 5. Extract `src/mdx/components.tsx` and `src/mdx/options.ts`; remove stale component
       imports from articles. Gate: `npm run check` with baseline unchanged. (specs/content-model.md)
 - [ ] 6. `.github/workflows/pr.yml`. Gate: actionlint (or YAML parse fallback) + `npm run check`. (specs/ci.md)
 - [ ] 7. `scripts/build-articles-index.ts` + `check:articles-index`. Gate: `npm run check`. (specs/preview-kit.md)
@@ -53,3 +53,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   change was `404-id-not-found.html` removed and `3f38068c-....html` added (still 62 pages).
 - Task 4: `tailwind.config.ts` content now `["./src/**/*.tsx", "./articles/**/*.mdx"]`;
   `check:classes` passes (69 class usages). Baseline unchanged (62 pages) with no snapshot refresh.
+- Task 5: `src/mdx/components.tsx` exports `mdxComponents`; `src/mdx/options.ts` exports
+  `remarkPlugins` / `rehypePlugins`; `page.tsx` passes them to `MDXRemote` (still `tsx: true`).
+  Removed `import ... from "../components"` (plus following blank line) from 8 articles; the
+  `import MySvg` in gatsby-notes is inside a fenced code block, left alone. Baseline unchanged.

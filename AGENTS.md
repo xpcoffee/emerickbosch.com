@@ -36,3 +36,5 @@ things. Loop iterations may append under "Learned".
   `markdownUtils.ts`); a bad article makes `next build` fail with the file name.
 - Tailwind scans `articles/**/*.mdx` (whole file, incl. code blocks); `check:classes` guards
   that every `className` class used in articles exists in built CSS.
+- MDX components map and remark/rehype plugins live in `src/mdx/` (shared by the site page and,
+  later, the preview kit). Articles need no imports for these components.

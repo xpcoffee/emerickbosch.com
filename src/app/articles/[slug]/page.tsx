@@ -1,22 +1,12 @@
-import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import remarkGfm from "remark-gfm";
-import rehypePrismPlus from "rehype-prism-plus";
-import rehypeCodeTitles from "rehype-code-titles";
+import { mdxComponents } from "~/mdx/components";
+import { rehypePlugins, remarkPlugins } from "~/mdx/options";
 import {
   getMarkdownContentForSlug,
   getMarkdownMetadata,
 } from "~/utils/markdownUtils";
-import Card from "~/app/components/Card";
 import { Layout } from "~/app/components/Layout";
 import { getIcon } from "~/utils/fontAwesome";
-import IconParagraph from "~/app/components/IconParagraph";
-import { PullQuote } from "~/app/components/Pullquote";
-import { Disclaimer } from "~/app/components/Disclaimer";
-import { PatternArticleList } from "~/app/components/PatternArticleList";
-import { ModalScale } from "~/app/components/Scale";
-import Image from "next/image";
-import IconCheckCircle from "~/app/components/IconCheckCircle";
 import ArticleRedirect from "~/app/components/ArticleRedirect";
 import "~/styles/prism.css";
 
@@ -42,12 +32,8 @@ const Article = ({ params }: Props) => {
   const icon = getIcon(article.frontMatter?.faIcon);
   const mdxOptions = {
     mdxOptions: {
-      rehypePlugins: [
-        //order matters!
-        rehypeCodeTitles,
-        rehypePrismPlus,
-      ],
-      remarkPlugins: [remarkGfm],
+      rehypePlugins,
+      remarkPlugins,
       tsx: true,
     },
   };
@@ -62,7 +48,7 @@ const Article = ({ params }: Props) => {
         <MDXRemote
           source={article.content}
           options={mdxOptions}
-          components={components}
+          components={mdxComponents}
         />
       </article>
     </Layout>
@@ -110,16 +96,4 @@ export const generateMetadata = ({ params }: Props) => {
       ],
     },
   };
-};
-
-const components = {
-  Card: Card,
-  IconParagraph: IconParagraph,
-  Link: Link,
-  Image: Image,
-  PullQuote: PullQuote,
-  Disclaimer: Disclaimer,
-  PatternArticleList: PatternArticleList,
-  IconCheckCircle: IconCheckCircle,
-  ModalScale: ModalScale,
 };
