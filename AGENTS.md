@@ -59,3 +59,9 @@ things. Loop iterations may append under "Learned".
   reorders same-date articles. Keep `articles-index.json` order as-is in the kit.
 - `check:parity` compares `main` innerText of `out/articles/<slug>.html` (served over HTTP, JS
   off) with the kit render; on failure it prints the first differing position with context.
+- `check:template` serves an assembled artifact with the viewer CSP as a header; the Tailwind
+  CDN (cdn.tailwindcss.com) is blocked by this container's proxy, so the check prints a warning
+  and passes on kit.css. Screenshots land in `preview-kit/fixtures/sample-draft*.png` (gitignored).
+- Artifact viewer: `.mdx`/`.tsx` files are not fetchable (415); publish drafts as `article.md` and
+  `components/<Name>.tsx.txt` (the template tries both). `npm run build:artifact -- <draft> <out>`
+  assembles the folder; add `--viewer-names` for the publishable names.

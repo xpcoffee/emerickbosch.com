@@ -44,3 +44,4 @@ yarn-error.log*
 
 # preview kit build output
 /preview-kit/dist/
+/preview-kit/fixtures/sample-draft*.png

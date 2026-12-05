@@ -27,7 +27,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
 - [x] 9. `SiteKit.renderArticle`, `renderListItem`, `compileComponent`; `check:kit-smoke`.
       Gate: `npm run check`. (specs/preview-kit.md)
 - [x] 10. `check:parity` over all articles. Gate: `npm run check`. (specs/preview-kit.md)
-- [ ] 11. Template `preview-kit/template/index.html`, fixture `preview-kit/fixtures/sample-draft/`,
+- [x] 11. Template `preview-kit/template/index.html`, fixture `preview-kit/fixtures/sample-draft/`,
       `check:template` with CSP-serving static server. Gate: `npm run check`. (specs/article-template.md)
 - [ ] 12. `scripts/draft-to-repo.ts` + `check:draft-to-repo`. Gate: `npm run check`. (specs/draft-to-repo.md)
 
@@ -99,3 +99,23 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   never 0), which swapped same-date articles (Builder/Strategy in `PatternArticleList`). The shim
   now keeps the index order as written. Task 11's static server can reuse `serveOut()`'s approach
   (not exported; extract to `scripts/lib/` if reused).
+- Task 11: `preview-kit/template/index.html` (inline JS/CSS only, plus kit.js/kit.css and the
+  Tailwind Play CDN pinned to 3.4.4 with preflight off; its CDN config sits in a JSON script
+  `#tpl-tailwind-config` that `check:template` compares with `tailwind.config.ts` + kit dark mode).
+  kit.css is now built with `KIT_DARK_MODE` (exported from `scripts/build-kit.ts`). Phone width
+  loads the template again in a 390px iframe (`index.html?embed=1&view=..&theme=..`, then
+  postMessage) so viewport breakpoints apply. `resolveAsset` maps any root path `/x` to `x`, so the
+  artifact also carries the layout's logo `xpcoffee-icon.svg`. `npm run build:artifact -- <draft>
+  <out>` (`scripts/assemble-artifact.ts`, exports `assembleArtifact`/`readManifest`) lays out a
+  publishable folder. Static server extracted to `scripts/lib/serve.ts` (`serveStatic(root, headers)`,
+  check-parity uses it). Fixture: `preview-kit/fixtures/sample-draft/` (slug `previewing-drafts`,
+  component `ReviewChecklist`, image `draft-preview-loop.svg`, notes.md; no guid, so task 12 adds one).
+- Task 11, found in the real artifact viewer (emulated): relative `fetch` of `.mdx`, `.tsx`, `.ts`,
+  `.jsx`, `.yaml` answers 415; `.md`, `.txt`, `.json`, `.js`, `.css`, `.svg` work. The template
+  falls back to `article.md` and `components/<Name>.tsx.txt` (spec names tried first), so a
+  publishable artifact must use those names (`build:artifact ... --viewer-names`); task 12's draft-to-repo should accept both names.
+  The spec (article-template.md file list) needs a hand edit for this. The viewer allows eval
+  (MDX `evaluate` and sucrase output need `'unsafe-eval'`) and same-origin nested iframes.
+- Task 11: the site itself overflows horizontally at 390px when an article has wide content
+  (grid column is `1fr` with min-content sizing; e.g. monoids' grid is 940px wide). The phone
+  preview shows this faithfully, including for the fixture (480px SVG, long code line).

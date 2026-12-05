@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="140" viewBox="0 0 480 140" font-family="Arial, Helvetica, sans-serif">
+  <title>Draft, preview, pull request</title>
+  <rect width="480" height="140" rx="10" fill="#f8fafc"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <g font-size="16" text-anchor="middle">
+    <rect x="20" y="40" width="110" height="50" rx="8" fill="#e0e7ff" stroke="#3730a3" stroke-width="2"/>
+    <text x="75" y="70" fill="#3730a3">Draft</text>
+    <rect x="185" y="40" width="110" height="50" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+    <text x="240" y="70" fill="#9a3412">Preview</text>
+    <rect x="350" y="40" width="110" height="50" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+    <text x="405" y="70" fill="#166534">Pull request</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" fill="none">
+    <path d="M130 65 H183" marker-end="url(#arrow)"/>
+    <path d="M295 65 H348" marker-end="url(#arrow)"/>
+    <path d="M240 90 C240 125 75 125 75 92" marker-end="url(#arrow)"/>
+  </g>
+  <text x="158" y="128" font-size="12" fill="#475569" text-anchor="middle">fix and re-render</text>
+</svg>

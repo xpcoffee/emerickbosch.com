@@ -11,7 +11,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "esbuild";
 import postcss from "postcss";
-import tailwindcss from "tailwindcss";
+import tailwindcss, { type Config } from "tailwindcss";
+import loadConfig from "tailwindcss/loadConfig";
 import { articlesIndexPath, buildArticlesIndex } from "./build-articles-index";
 import { repoRoot } from "./lib/build";
 
@@ -124,6 +125,19 @@ export async function buildKitJs(version: string): Promise<void> {
     throw new Error("esbuild failed to build kit.js");
 }
 
+/**
+ * kit.css uses the site's Tailwind config with one change (specs/article-template.md): `dark:`
+ * follows the OS (`media`, like the site) unless an ancestor has `.kit-light`, and `.kit-dark` on
+ * an ancestor forces it, so the template's toolbar can pick a theme. The site build is unchanged.
+ */
+export const KIT_DARK_MODE: Config["darkMode"] = [
+  "variant",
+  [
+    "@media (prefers-color-scheme: dark) { &:not(.kit-light *) }",
+    "&:is(.kit-dark *)",
+  ],
+];
+
 export async function buildKitCss(): Promise<void> {
   // Tailwind resolves the config's content globs against the working directory.
   process.chdir(repoRoot);
@@ -132,7 +146,10 @@ export async function buildKitCss(): Promise<void> {
       `/* ${path.relative(repoRoot, file)} */\n${readFileSync(file, "utf8")}`,
   ).join("\n");
   const result = await postcss([
-    tailwindcss(path.join(repoRoot, "tailwind.config.ts")),
+    tailwindcss({
+      ...loadConfig(path.join(repoRoot, "tailwind.config.ts")),
+      darkMode: KIT_DARK_MODE,
+    }),
   ]).process(input, {
     from: CSS_SOURCES[0],
     to: kitCssPath,

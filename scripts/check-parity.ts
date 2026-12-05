@@ -8,14 +8,13 @@
  * (visible text depends on CSS) and the text is the static export, not a client re-render.
  * The kit render happens in a page with `kit.css` loaded. Both use `innerText` in Chromium.
  */
-import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { chromium } from "playwright";
 import { buildKit, kitCssPath, kitJsPath } from "./build-kit";
 import { ensureBuild, outDir, repoRoot } from "./lib/build";
+import { serveStatic } from "./lib/serve";
 
 type Article = {
   slug: string;
@@ -39,51 +38,6 @@ const articles: Article[] = readdirSync(articlesDir)
 /** Collapses every run of whitespace to one space and trims. */
 const normaliseText = (text: string) => text.replace(/\s+/g, " ").trim();
 
-const contentTypes: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".gif": "image/gif",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
-  ".woff": "font/woff",
-  ".ico": "image/x-icon",
-  ".json": "application/json",
-  ".txt": "text/plain; charset=utf-8",
-};
-
-/** Minimal static file server for `out/`. */
-function serveOut() {
-  const server = createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
-    let file = path.join(outDir, urlPath);
-    if (!file.startsWith(outDir)) {
-      res.writeHead(403).end();
-      return;
-    }
-    if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, "index.html");
-    else if (!existsSync(file) && existsSync(`${file}.html`)) file = `${file}.html`;
-    if (!existsSync(file)) {
-      res.writeHead(404).end();
-      return;
-    }
-    res.writeHead(200, {
-      "content-type": contentTypes[path.extname(file)] ?? "application/octet-stream",
-    });
-    createReadStream(file).pipe(res);
-  });
-  return new Promise<{ origin: string; close: () => void }>((resolve) => {
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address() as AddressInfo;
-      resolve({ origin: `http://127.0.0.1:${port}`, close: () => server.close() });
-    });
-  });
-}
-
 ensureBuild();
 for (const article of articles) {
   const built = path.join(outDir, "articles", `${article.slug}.html`);
@@ -106,7 +60,7 @@ function describeDiff(kit: string, site: string): string {
   );
 }
 
-const server = await serveOut();
+const server = await serveStatic(outDir);
 const browser = await chromium.launch();
 const problems: string[] = [];
 try {

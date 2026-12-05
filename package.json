@@ -20,7 +20,9 @@
     "build:kit": "tsx scripts/build-kit.ts",
     "check:kit-loads": "tsx scripts/check-kit-loads.ts",
     "check:kit-smoke": "tsx scripts/check-kit-smoke.ts",
-    "check:parity": "tsx scripts/check-parity.ts"
+    "check:parity": "tsx scripts/check-parity.ts",
+    "build:artifact": "tsx scripts/assemble-artifact.ts",
+    "check:template": "tsx scripts/check-template.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.606.0",
