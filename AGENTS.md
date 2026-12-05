@@ -32,3 +32,5 @@ things. Loop iterations may append under "Learned".
   (`npm run pending:x`) but excluded from `npm run check` until renamed.
 - Any edit under `src/` or to `package.json` makes `out/` stale, so the next build-dependent
   check rebuilds (~1 min).
+- Article frontmatter is validated at build time (`src/content/frontmatter.ts` via
+  `markdownUtils.ts`); a bad article makes `next build` fail with the file name.

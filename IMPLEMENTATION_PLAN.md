@@ -11,7 +11,7 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
       Gate: each fails on today's content for the documented reason (empty guid; mb-5/mb-8).
       Register them under `pending:frontmatter` / `pending:classes` so `npm run check` stays green;
       task 3 and 4 rename them to `check:*`. (specs/content-model.md)
-- [ ] 3. Frontmatter schema in `src/content/frontmatter.ts`, used by markdownUtils; build fails on
+- [x] 3. Frontmatter schema in `src/content/frontmatter.ts`, used by markdownUtils; build fails on
       invalid frontmatter; new guid for routing-help-requests; rename to `check:frontmatter`;
       refresh baseline (expected: 404-id-not-found page gone, new permalink page).
       Gate: `npm run check`. (specs/content-model.md)
@@ -46,3 +46,8 @@ Specs live in `specs/`. Notes for the next iteration go under "Notes" at the bot
   `guid:` as `null`. `scripts/check-classes.ts` strips fenced/inline code before scanning and
   calls `ensureBuild()`; today it reports `mb-5` (redux-unit-test-saga) and `mb-8` (monoids,
   musical-modes, personal-tenets).
+- Task 3: `markdownUtils.ts` validates via `frontmatterSchema` and throws
+  `Invalid frontmatter in articles/<file>:` + zod error (verified: `next build` exits 1).
+  `FrontMatter` type is now `Frontmatter & { id }` (`id` = guid, kept for existing consumers).
+  routing-help-requests guid = `3f38068c-b34b-497d-b421-7ae3f5e36075`. Baseline refreshed: only
+  change was `404-id-not-found.html` removed and `3f38068c-....html` added (still 62 pages).
