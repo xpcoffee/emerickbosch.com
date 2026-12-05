@@ -1,6 +1,9 @@
 import "~/styles/globals.css";
+import "@fortawesome/fontawesome-svg-core/styles.css";
+import { config } from "@fortawesome/fontawesome-svg-core";
 
-import { GeistSans } from "geist/font/sans";
+// FontAwesome CSS is imported above, so icons render at the right size before any JS runs.
+config.autoAddCss = false;
 
 export const metadata = {
   title: "Emerick Bosch",
@@ -39,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${GeistSans.variable}`}>
+    <html lang="en">
       {children}
     </html>
   );
