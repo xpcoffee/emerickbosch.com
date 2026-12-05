@@ -12,6 +12,8 @@ or `components/<Name>.tsx.txt`. Ignore `index.html`, `kit.js`, `kit.css`, `xpcof
   `mdxComponents` in `src/mdx/components.tsx` (import + map entry), keeping alphabetical order
   of new entries after the existing ones. Refuse if the name already exists unless `--update`.
 - Rewrite draft component imports: none needed if drafts use the allowed import paths.
+- Draft components that use hooks or `on*={...}` handlers get `"use client";` prepended (articles
+  render as server components), with a printed warning.
 - `images/<file>` → `public/images/<file>`; refuse on collision with different bytes.
 - `notes.md` → printed at the end for the PR description.
 - Prints the list of files written.
