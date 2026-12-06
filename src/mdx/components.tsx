@@ -10,6 +10,9 @@ import { ModalScale } from "~/app/components/Scale";
 import ArticleImage from "~/app/components/ArticleImage";
 import { H2, H3 } from "~/app/components/AnchoredHeadings";
 import CodeBlock from "~/app/components/CodeBlock";
+import CityInUse from "~/app/components/CityInUse";
+import FlowDiagram from "~/app/components/FlowDiagram";
+import TrustOverTime from "~/app/components/TrustOverTime";
 
 /**
  * Components available to every article without an import.
@@ -29,4 +32,8 @@ export const mdxComponents = {
   h2: H2,
   h3: H3,
   pre: CodeBlock,
+  // Draft components (added by draft-to-repo), alphabetical:
+  CityInUse: CityInUse,
+  FlowDiagram: FlowDiagram,
+  TrustOverTime: TrustOverTime,
 };

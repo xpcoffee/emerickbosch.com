@@ -138,16 +138,23 @@ export const KIT_DARK_MODE: Config["darkMode"] = [
   ],
 ];
 
-export async function buildKitCss(): Promise<void> {
+/**
+ * `extraContent`: more files for Tailwind to scan, such as a draft's article and components, so
+ * kit.css has every class the draft uses even when the Tailwind CDN is unreachable.
+ */
+export async function buildKitCss(extraContent: string[] = []): Promise<void> {
   // Tailwind resolves the config's content globs against the working directory.
   process.chdir(repoRoot);
+  const siteConfig = loadConfig(path.join(repoRoot, "tailwind.config.ts"));
+  const siteContent = Array.isArray(siteConfig.content) ? siteConfig.content : siteConfig.content.files;
   const input = CSS_SOURCES.map(
     (file) =>
       `/* ${path.relative(repoRoot, file)} */\n${readFileSync(file, "utf8")}`,
   ).join("\n");
   const result = await postcss([
     tailwindcss({
-      ...loadConfig(path.join(repoRoot, "tailwind.config.ts")),
+      ...siteConfig,
+      content: [...siteContent, ...extraContent],
       darkMode: KIT_DARK_MODE,
     }),
   ]).process(input, {
@@ -158,12 +165,12 @@ export async function buildKitCss(): Promise<void> {
 }
 
 /** Builds articles-index.json, kit.js and kit.css. Returns the version baked into kit.js. */
-export async function buildKit(): Promise<string> {
+export async function buildKit(extraContent: string[] = []): Promise<string> {
   mkdirSync(kitDir, { recursive: true });
   buildArticlesIndex();
   const version = gitShortSha();
   await buildKitJs(version);
-  await buildKitCss();
+  await buildKitCss(extraContent);
   return version;
 }
 

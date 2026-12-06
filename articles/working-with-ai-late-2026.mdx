@@ -1,0 +1,102 @@
+---
+title: Thoughts on working with AI in late 2026
+description: How cheap implementation changes the way we organize software work, and why decision-making matters more than ever.
+faIcon: faRobot
+date: 2026-12-06
+lastEdit: 2026-12-06
+guid: f959300e-c2a3-40da-aeb2-d1d6e16edb61
+---
+
+A brain dump of some disparate thoughts, based on what I'm seeing at this moment in time. Mainly to get it out of my head, but I've mentioned these to a few folks so having it in writing will make sharing easier. I may come back and update it if I strongly change my mind on any of these.
+
+## We're optimizing for the wrong thing
+
+Implementation used to take the most time when building new features. Companies and processes (waterfall, agile, etc.) organized work so as to optimize for it.
+
+We disambiguate the work to be done up front, so that it can be broken up into small enough pieces that many individuals can pick the work up and deliver it (hopefully) in parallel. We have far fewer roles for design/security/validation/product than we have implementers, and they are assigned to multiple projects so they can disambiguate the next feature after their current one starts implementation.
+
+Implementation of software features and fixes is now cheap time-wise, and can be automated to a large extent once we have a breakdown of work. We're also at the cusp of "non-AI-lab" companies being able to drive that implementation on cloud resources, so implementation on individual developer machines is not necessary.
+
+<PullQuote>I think optimizing for implementation no longer applies; we need to change how we structure people around work.</PullQuote>
+
+The developer roles without the need to manually implement feel more akin to design/security/validation/product roles - they give input for, and guide implementation rather than do it themselves.
+
+What this _should_ look like in practice, I don't know. But I think there are assumptions we need to revisit.
+
+- "Changes need multiple engineers to review" - why did we require this for implementation, but in general not for other roles? Most projects have a single product owner making tactical decisions; why not this for engineering?
+- Non-implementer roles are spread across implementation teams - now that implementation roles get freed up once they kick off an agent, nothing stops them from moving on to the next feature alongside their colleagues.
+- Some implementers can be siloed to just caring about the implementation ("just tell me what to build") - I don't think these roles are relevant anymore, we need to move up one layer of abstraction for development roles. High level domain modelling and translating business needs into tech needs becomes more important than implementation know-how.
+
+## Freelance artisans and urban planning over factories
+
+I like to compare how we work in software with how things happen in "hard" engineering - where standards, designs, and engineering bodies keep a high bar of excellence. We have a lot to learn from these older disciplines and I think it's good habit to look beyond your borders to learn from others.
+
+However, there's a commonly stated parallel with how software is becoming automated and how manual labor was automated in workshops and factories. The term "software factory" has been used to refer to systems that can automatically implement features.
+
+<PullQuote>I think factories are not a useful comparison. Their needs and constraints are fundamentally different than those of software.</PullQuote>
+
+Real-world factories optimize for mass-production of a small set of products. So the emphasis is on having a small set of highly designed and tested parts and patterns, which trade off quality and scalability across material procurement, production, assembly, shipping, product lifetime, and regulatory compliance.
+
+<FlowDiagram
+  title="A factory: a few products, designed up front, made and shipped many times over."
+  stages={[
+    { label: "Design", note: "A small set of products, with parts and patterns designed and tested up front.", items: ["square"] },
+    { label: "Production", note: "The same parts assembled the same way, at scale.", items: ["square", "square", "square", "square", "square", "square"] },
+    { label: "Shipment", note: "Many identical units to many customers.", items: ["square", "square", "square", "square", "square", "square", "square", "square", "square", "square", "square", "square"] },
+  ]}
+/>
+
+Here are two other lenses which I think could have more relevance for practically developing software that I would like to explore further and draw from. Here I'm just sharing the similarities I think make them good candidates - the deep dive still needs to happen.
+
+The first is thinking about new software features as entirely bespoke asks which need to meet stakeholders expectations, and those are highly subjective. Freelance artisans manage a funnel of bespoke commissions, and across these there is a common style, level of quality, expectation of value. Instead of a factory creating multiples of the same artifact, there has to be pipelines that help generate new artifacts that meet the artisan's needs while allowing them to pick tasks that differ quite a bit from one another.
+
+<FlowDiagram
+  title="An artisan: varied commissions through one pipeline, each piece different but recognisably from the same hand."
+  stages={[
+    { label: "Commissions", note: "Every ask is different, and judged by a stakeholder's subjective expectations.", items: ["circle", "triangle", "square", "diamond", "circle", "triangle"] },
+    { label: "The artisan's pipeline", note: "A shared style, level of quality and expectation of value.", items: ["diamond"] },
+    { label: "Delivered work", note: "Bespoke pieces, one per commission.", items: ["circle", "triangle", "square", "diamond", "circle", "triangle"] },
+  ]}
+/>
+
+The second approach is if we consider a company that builds software as a single large product that gets modified and mutated over time whilst constantly being in-use. There is a parallel here to planning and evolving urban areas, where the change must happen while the area is still used and where the change must account for politics. By "politics" I mean the considering and managing the community using the product. Updating or deprecating a feature affects real people. Their input, expectations, and limitations are crucial to making changes that ultimately serve them best.
+
+<CityInUse />
+
+## AI is an amplifier for decisions - all decisions
+
+Companies that will win are the ones that 1) adopt whatever tooling allows them to be more effective - AI is no exception, and 2) deliver the "right" value to their customers.
+
+<TrustOverTime />
+
+Delivering the "right" value is the key. Being "right" means taking decisions that result in delivering value to customers, earning/keeping their trust, and doing so such that the company flourishes - however you define flourishing.
+
+<PullQuote>The only way you become right more often is by consciously spending effort on how you make decisions and the outcomes they produced.</PullQuote>
+
+If you don't do this, you hope to be lucky. If you're not lucky, anything that amplifies your decisions will drive you into failure faster and will likely accumulate consequences faster than you expect. I think that there will be some economic Darwinism where companies with foolish leadership will drive themselves to fail such that companies that did not adopt AI will manage to stay afloat longer. Because of the accumulation of unexpected consequences, I think that "failing fast" because of AI is worse for businesses than declining more slowly (you employ people, you have customers and it is better for both to have _some_ time buffer for failure).
+
+So I think you _should_ adopt AI aggressively to be competitive over time, but I also think that your approach to decision-making needs _at least_ the same amount of attention, effort, and energy as your AI adoption, if not more.
+
+## We are in the noise - it will stabilize
+
+There is a lot of noise in software teams right now. I think all of this is what happens when we are trialing new things. You trade stability of a well known process/approach/workflow, and take on the pains of learning new skills and approaches, in order to reach a new point of stability where you can achieve more than you could before.
+
+**The tooling all roles use is amplifying output, and much of it is noise.** The ability to automate messages and updates, and the ease with which we create large amounts of content is putting a constant strain on folks' ability to consume, understand, and react to changes from their peers.
+
+Similar to the time of introduction of phones and emails, we figured out social norms, tools, and ways of organizing our life to triage, mitigate, and incorporate new levels of noise.
+
+**Security engineering is under huge tumult.** There are major vulnerabilities found in our software ecosystems daily. The adoption of more capable bots have made attacks more frequent and more sophisticated, and have placed the ability to do these attacks in the hands of more people with fewer guardrails. Ops teams are in non-stop crunch to mitigate/update/patch/fix/deploy.
+
+There is noise in security because we are closing holes our systems have had from the previous 40 years. I think that noise will drop when the holes are closed, and new holes added will be caught earlier and often before they merge.
+
+**Security foundations are threatened.** Advances in AI and quantum computing are putting pressure on the encryption standards that most of the trust on the internet is built on. There is a mad scramble at the moment to research and adopt more advanced encryption techniques to re-establish trust in the defenses of our systems and our data.
+
+The largest entities in the world rely on our systems being secure. The folks with the most power and resources are the ones with the most to protect by preventing a state where the open internet is killed by a lack of trust. I personally think the incentives are in a spot where in the long term we keep our systems secure, though we'll surely have some unpleasant experiences.
+
+**Development of software is moving away from crafting code.** As I said above, developers are moving up a layer of abstraction to design and architecture, and less technical roles are driving more of feature development. Our AI tools don't guarantee high quality software output by default. So a constant stream of software changes of uncertain quality is either inundating developers with reviews or is being merged, resulting in systems becoming more of a black-box in terms of how they actually behave.
+
+These are pains everyone feels, and we're all working to figure out how we can build confidence in our systems without needing to read every line of code. We did it for multiple layers of abstraction already (machine code, system calls, libraries) and I don't think there's anything that would prevent us from figuring out how to work effectively at a new abstraction.
+
+<PullQuote>It's noisy, I know. But we're figuring it out.</PullQuote>
+
+Keep complaining, keep improving, keep asking for good work and high standards, and do it while being considerate of your colleagues and customers. The pain and frustration are a symptom of us learning. I'm quite full of hope that we'll be able to do some really cool stuff with the lessons we'll earn from this.

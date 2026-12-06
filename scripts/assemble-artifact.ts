@@ -83,7 +83,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.error("Usage: npm run build:artifact -- <draft-dir> <out-dir> [--viewer-names]");
     process.exit(1);
   }
-  await buildKit();
+  // Scan the draft too, so kit.css carries the classes its article and components use.
+  await buildKit([path.join(path.resolve(draftDir), "**/*.{mdx,tsx}")]);
   const written = assembleArtifact(path.resolve(draftDir), path.resolve(outDir));
   if (viewerNames) useViewerNames(path.resolve(outDir), readManifest(path.resolve(draftDir)));
   console.log(
