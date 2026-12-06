@@ -270,19 +270,19 @@ pre {
 }
 
 /* Wrapping: a long line continues two characters past its own indent. */
-.code-block[data-wrap="on"] code,
-.code-full[data-wrap="on"] code {
+.code-block:not([data-wrap="off"]) code,
+.code-full:not([data-wrap="off"]) code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.code-block[data-wrap="on"] .code-highlight,
-.code-full[data-wrap="on"] .code-highlight {
+.code-block:not([data-wrap="off"]) .code-highlight,
+.code-full:not([data-wrap="off"]) .code-highlight {
   float: none;
 }
 
-.code-block[data-wrap="on"] .code-line,
-.code-full[data-wrap="on"] .code-line {
+.code-block:not([data-wrap="off"]) .code-line,
+.code-full:not([data-wrap="off"]) .code-line {
   padding-left: calc(30px + (min(var(--i, 0), 12) + 2) * 1ch);
   text-indent: calc((min(var(--i, 0), 12) + 2) * -1ch);
 }
@@ -319,7 +319,7 @@ pre {
     padding-right: 10px;
   }
 
-  .code-block[data-wrap="on"] .code-line {
+  .code-block:not([data-wrap="off"]) .code-line {
     padding-left: calc(10px + (min(var(--i, 0), 12) + 2) * 1ch);
   }
 }

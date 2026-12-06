@@ -7,14 +7,15 @@ import { createPortal } from "react-dom";
  * Every fenced code block in an article (`pre` in the MDX components map).
  *
  * On phones (CSS, no JavaScript needed) the font shrinks to fit the block's widest line, between
- * 12px and 14px, and glowing edges show when a block still scrolls sideways. `--cols` and `--i`
- * come from `rehypeCodeMeasure` at build time.
+ * 12px and 14px. Wrapping is on by default; with it off, glowing edges show when a block scrolls
+ * sideways. `--cols` and `--i` come from `rehypeCodeMeasure` at build time.
  *
  * Blocks too wide for a phone get a small toolbar:
  * - Expand: the block fills the screen. On a phone held upright it turns sideways, like a video
  *   player going full screen, so most lines read whole; turning the phone keeps it readable.
- * - Wrap: long lines wrap, continuing two characters past their own indent so the code keeps its
- *   shape. The choice holds for every block and is remembered.
+ * - Wrap (on by default, here and full screen): long lines wrap, continuing two characters past
+ *   their own indent so the code keeps its shape. Switching it off holds for every block and is
+ *   remembered.
  */
 
 type PreProps = React.HTMLAttributes<HTMLPreElement>;
@@ -46,8 +47,8 @@ const saveWrap = (wrap: "on" | "off") => {
   window.dispatchEvent(new CustomEvent(WRAP_EVENT));
 };
 
-/** Blocks wrap only when the reader asks: by default lines stay whole, and Expand reads them. */
-const isWrapping = (wrap: Wrap) => wrap === "on";
+/** Blocks wrap unless the reader switched wrapping off. */
+const isWrapping = (wrap: Wrap) => wrap !== "off";
 
 const Icon = ({ d }: { d: string }) => (
   <svg
@@ -182,7 +183,7 @@ const FullScreenCode = ({
   const [sideways, setSideways] = useState(false);
   const [touch, setTouch] = useState(false);
   useEffect(() => setTouch(isTouch()), []);
-  const fsWrap = wrap === "on"; // full screen is for reading long lines whole: wrap only when asked
+  const fsWrap = isWrapping(wrap);
 
   /** Biggest font that fits the widest line across the reading direction, between 12px and 16px. */
   const fit = useCallback(() => {
