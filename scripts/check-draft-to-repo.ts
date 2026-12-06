@@ -212,10 +212,11 @@ try {
       path.join(repoNames, "src", "mdx", "components.tsx"),
       "utf8",
     );
+    // The draft section may already hold real components; the fixture's must be in it.
+    const draftSection =
+      components.split(DRAFT_COMPONENTS_MARKER)[1]?.split("\n};")[0] ?? "";
     if (
-      !components.includes(
-        `${DRAFT_COMPONENTS_MARKER}\n  ${componentName}: ${componentName},\n};`,
-      ) ||
+      !draftSection.includes(`\n  ${componentName}: ${componentName},`) ||
       !components.includes(`from "~/app/components/${componentName}";`)
     ) {
       fail(
