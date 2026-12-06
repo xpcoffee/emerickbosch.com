@@ -24,7 +24,8 @@
     "build:artifact": "tsx scripts/assemble-artifact.ts",
     "check:template": "tsx scripts/check-template.ts",
     "draft-to-repo": "tsx scripts/draft-to-repo.ts",
-    "check:draft-to-repo": "tsx scripts/check-draft-to-repo.ts"
+    "check:draft-to-repo": "tsx scripts/check-draft-to-repo.ts",
+    "check:phone-layout": "tsx scripts/check-phone-layout.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.606.0",

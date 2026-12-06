@@ -74,6 +74,8 @@ th {
 
 img {
   @apply rounded-lg;
+  max-width: 100%;
+  height: auto;
 }
 
 figure {
@@ -90,7 +92,13 @@ details summary > * {
 
 .grid-device {
   grid-template-rows: min-content min-content min-content 1fr min-content min-content min-content;
-  grid-template-columns: 1fr;
+  /* minmax(0, 1fr), not 1fr: wide content (code, tables, images) must scroll or shrink inside
+     the column instead of stretching it past the screen. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grid-device > * {
+  min-width: 0;
 }
 
 @media (min-width: 768px) {
