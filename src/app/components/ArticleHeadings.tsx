@@ -18,7 +18,7 @@ const RootHeadingGroup: FC<PropsWithChildren> = ({ children }) => {
     <ul
       tabIndex={0}
       aria-label="Article contents"
-      className="mx-0 w-full list-none px-8"
+      className="m-0 flex w-full list-none flex-col gap-1 p-0"
     >
       {children}
     </ul>
@@ -27,7 +27,7 @@ const RootHeadingGroup: FC<PropsWithChildren> = ({ children }) => {
 
 const HeadingGroup: FC<PropsWithChildren> = ({ children }) => {
   return (
-    <ul tabIndex={-1} className="quicksand mx-0 w-full list-none pl-3 pr-8">
+    <ul tabIndex={-1} className="quicksand m-0 mt-1 flex w-full list-none flex-col gap-1 p-0 pl-3">
       {children}
     </ul>
   );
