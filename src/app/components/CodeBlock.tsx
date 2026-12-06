@@ -6,15 +6,15 @@ import { createPortal } from "react-dom";
 /**
  * Every fenced code block in an article (`pre` in the MDX components map).
  *
- * On phones (CSS, no JavaScript needed):
- * - the font shrinks to fit the block's widest line, between 12px and 14px;
- * - long lines wrap, and a wrapped line continues indented past its own indent, so the code
- *   keeps its shape. `--cols` and `--i` come from `rehypeCodeMeasure` at build time.
+ * On phones (CSS, no JavaScript needed) the font shrinks to fit the block's widest line, between
+ * 12px and 14px, and glowing edges show when a block still scrolls sideways. `--cols` and `--i`
+ * come from `rehypeCodeMeasure` at build time.
  *
  * Blocks too wide for a phone get a small toolbar:
- * - Wrap: switch wrapping off or on. The choice holds for every block and is remembered.
  * - Expand: the block fills the screen. On a phone held upright it turns sideways, like a video
- *   player going full screen; turning the phone keeps it readable either way.
+ *   player going full screen, so most lines read whole; turning the phone keeps it readable.
+ * - Wrap: long lines wrap, continuing two characters past their own indent so the code keeps its
+ *   shape. The choice holds for every block and is remembered.
  */
 
 type PreProps = React.HTMLAttributes<HTMLPreElement>;
@@ -46,9 +46,8 @@ const saveWrap = (wrap: "on" | "off") => {
   window.dispatchEvent(new CustomEvent(WRAP_EVENT));
 };
 
-/** Whether a block currently wraps: phones wrap unless told not to, wider screens only when asked. */
-const isWrapping = (wrap: Wrap) =>
-  wrap ? wrap === "on" : window.matchMedia("(max-width: 640px)").matches;
+/** Blocks wrap only when the reader asks: by default lines stay whole, and Expand reads them. */
+const isWrapping = (wrap: Wrap) => wrap === "on";
 
 const Icon = ({ d }: { d: string }) => (
   <svg
