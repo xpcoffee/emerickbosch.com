@@ -1,7 +1,7 @@
 import "~/styles/globals.css";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
-import { Analytics } from "./components/Analytics";
+import { Analytics } from "./Analytics";
 
 // FontAwesome CSS is imported above, so icons render at the right size before any JS runs.
 config.autoAddCss = false;

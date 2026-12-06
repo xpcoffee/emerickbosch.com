@@ -80,7 +80,7 @@ This site uses [Tailwind](https://tailwindcss.com/docs). Use the classes as you 
 
 Visitor stats come from [Umami Cloud](https://cloud.umami.is) (free Hobby plan: 100k events a month, 6 months of history). It sets no cookies; Umami positions this as not needing a cookie consent banner.
 
-- The script is added in [Analytics.tsx](./src/app/components/Analytics.tsx), loaded from the root layout. The website id lives there too.
+- The script is added in [Analytics.tsx](./src/app/Analytics.tsx), loaded from the root layout. It lives outside `components/` because everything there is bundled into the article preview kit, where `next/script` can't run. The website id lives there too.
 - It only records visits on `emerickbosch.com` (`data-domains`), so `npm run dev` and previews are not counted.
 - Clicks on links to other sites are sent as an `outbound-link-click` event, with the URL as event data. See them under Events in the Umami dashboard.
 - Ad blockers may block the script, so the numbers are a lower bound.
