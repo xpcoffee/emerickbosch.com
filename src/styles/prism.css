@@ -179,3 +179,193 @@ pre {
 .rehype-code-title {
   @apply mt-4 rounded-t-lg bg-slate-200 px-3 py-2 font-mono text-slate-700;
 }
+
+/**
+ * Code blocks on phones (see CodeBlock.tsx and rehypeCodeMeasure.ts).
+ * `--cols` (widest line) is set on each `pre`, `--i` (indent) on each `.code-line`.
+ */
+.code-block {
+  margin: 0 0 0.5em 0;
+}
+
+.code-block > pre[class*="language-"] {
+  margin: 0;
+}
+
+/* Edge glows show there is more code to either side while a block scrolls sideways. */
+.code-block > pre[class*="language-"] {
+  background:
+    linear-gradient(to right, #2e3440 30%, rgba(46, 52, 64, 0)) left / 40px 100%
+      no-repeat local,
+    linear-gradient(to left, #2e3440 30%, rgba(46, 52, 64, 0)) right / 40px 100%
+      no-repeat local,
+    radial-gradient(
+        farthest-side at 0 50%,
+        rgba(136, 192, 208, 0.45),
+        transparent
+      )
+      left / 12px 100% no-repeat scroll,
+    radial-gradient(
+        farthest-side at 100% 50%,
+        rgba(136, 192, 208, 0.45),
+        transparent
+      )
+      right / 12px 100% no-repeat scroll,
+    #2e3440;
+}
+
+/* Toolbar: only on blocks too wide to read as they are. Server-rendered, so nothing shifts. */
+.code-tools {
+  display: none;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 4px 4px 0;
+  background: #2e3440;
+  border-radius: 0.3em 0.3em 0 0;
+  font:
+    13px/1 Arial,
+    Helvetica,
+    sans-serif;
+  user-select: none;
+}
+
+.code-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: #d8dee9;
+  background: transparent;
+}
+
+.code-tools button:hover,
+.code-tools button:focus-visible {
+  background: #3b4252;
+}
+
+.code-tools button:focus-visible {
+  outline: 2px solid #88c0d0;
+  outline-offset: -2px;
+}
+
+.code-tools button[aria-pressed="true"] {
+  color: #2e3440;
+  background: #88c0d0;
+}
+
+.code-tools svg {
+  width: 15px;
+  height: 15px;
+}
+
+.code-block[data-desktop-tools] > .code-tools {
+  display: flex;
+}
+
+.code-block[data-desktop-tools] > pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Wrapping: a long line continues two characters past its own indent. */
+.code-block:not([data-wrap="off"]) code,
+.code-full:not([data-wrap="off"]) code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code-block:not([data-wrap="off"]) .code-highlight,
+.code-full:not([data-wrap="off"]) .code-highlight {
+  float: none;
+}
+
+.code-block:not([data-wrap="off"]) .code-line,
+.code-full:not([data-wrap="off"]) .code-line {
+  padding-left: calc(30px + (min(var(--i, 0), 12) + 2) * 1ch);
+  text-indent: calc((min(var(--i, 0), 12) + 2) * -1ch);
+}
+
+@media (max-width: 640px) {
+  .code-block--wide > .code-tools {
+    display: flex;
+  }
+
+  .code-block--wide > pre {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  /* Phones: tighter edges, and a font that fits the widest line, between 12px and 14px. */
+  .code-block > pre[class*="language-"] {
+    container-type: inline-size;
+    padding: 0.75em 0;
+  }
+
+  .code-block code[class*="language-"] {
+    font-size: clamp(
+      12px,
+      calc((100cqw - 24px) / (var(--cols, 80) * 0.61)),
+      14px
+    );
+  }
+
+  .code-block .code-line,
+  .code-block .highlight-line {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .code-block:not([data-wrap="off"]) .code-line {
+    padding-left: calc(10px + (min(var(--i, 0), 12) + 2) * 1ch);
+  }
+}
+
+/* Full screen: like a video player. Upright phones get the block laid out sideways. */
+.code-full {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: #2e3440;
+}
+
+.code-full-tools {
+  display: flex;
+  flex-wrap: wrap;
+  padding: max(6px, env(safe-area-inset-top))
+    max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left));
+  border-radius: 0;
+  border-bottom: 1px solid #3b4252;
+}
+
+.code-full-body {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.code-full-body > pre[class*="language-"] {
+  margin: 0;
+  min-height: 100%;
+  border-radius: 0;
+  overflow: visible;
+}
+
+@media (orientation: portrait) {
+  .code-full[data-sideways] {
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: top left;
+    transform: rotate(90deg) translateY(-100%);
+  }
+}
