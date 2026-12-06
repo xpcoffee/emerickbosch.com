@@ -76,6 +76,17 @@ A draft folder holds `article.mdx`, `manifest.json`, optional `components/*.tsx`
 
 This site uses [Tailwind](https://tailwindcss.com/docs). Use the classes as you need them; I recommend using the global-search on their search. If you need to modify an element globally (should be rare) you can do so in [global.css](./src/styles/global.css).
 
+## Analytics
+
+Visitor stats come from [Umami Cloud](https://cloud.umami.is) (free Hobby plan: 100k events a month, 6 months of history). It sets no cookies; Umami positions this as not needing a cookie consent banner.
+
+- The script is added in [Analytics.tsx](./src/app/components/Analytics.tsx), loaded from the root layout. The website id lives there too.
+- It only records visits on `emerickbosch.com` (`data-domains`), so `npm run dev` and previews are not counted.
+- Clicks on links to other sites are sent as an `outbound-link-click` event, with the URL as event data. See them under Events in the Umami dashboard.
+- Ad blockers may block the script, so the numbers are a lower bound.
+
+Removing analytics means deleting `<Analytics />` from [layout.tsx](./src/app/layout.tsx) and the component file.
+
 ## Deploying/maintaining
 
 The website is built/deployed using AWS CodePipeline.
