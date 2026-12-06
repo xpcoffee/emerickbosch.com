@@ -22,3 +22,10 @@
   with `.baseline/articles/`. It fails listing differing files.
 - `.baseline/` is committed. Refreshing it is a deliberate step (`npm run snapshot`) that a task
   only does when its spec says the HTML is expected to change, and the commit message says so.
+
+## Phone layout
+
+- `check:phone-layout`: at Playwright's iPhone 13 (390px, mobile viewport), every built article
+  page and the same articles (plus the sample draft) rendered through the preview kit must fit the
+  screen: the document does not scroll sideways and `<main>` ends within the viewport. Wide content scrolls or
+  shrinks inside the column. This keeps the preview's phone view and the real site honest together.
