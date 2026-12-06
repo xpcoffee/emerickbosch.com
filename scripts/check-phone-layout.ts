@@ -4,7 +4,7 @@
  * articles, plus the sample draft, rendered through the preview kit, so the preview's phone view
  * and the real site are held to the same rule.
  *
- * "Not wider" means: the layout grid's single column, and `<main>`, fit inside the viewport.
+ * "Not wider" means: the document does not scroll sideways, and `<main>` ends inside the viewport.
  * Wide content (code blocks, tables, big images) must scroll or shrink inside the column instead
  * of stretching it.
  */
@@ -41,18 +41,17 @@ await buildKit();
 /** Widths that must fit in the viewport, measured in the page. */
 const measure = (page: Page) =>
   page.evaluate(() => {
-    const grid = document.querySelector("#app-layout > div");
     const main = document.querySelector("main");
     return {
       viewport: window.innerWidth,
-      column: grid ? parseFloat(getComputedStyle(grid).gridTemplateColumns) : NaN,
+      column: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
       mainRight: main ? Math.round(main.getBoundingClientRect().right) : NaN,
     };
   });
 
 const problems: string[] = [];
 const check = (name: string, m: { viewport: number; column: number; mainRight: number }) => {
-  if (!(m.column <= m.viewport + 1)) problems.push(`${name}: layout column is ${Math.round(m.column)}px on a ${m.viewport}px screen`);
+  if (!(m.column <= m.viewport + 1)) problems.push(`${name}: page is ${Math.round(m.column)}px wide on a ${m.viewport}px screen`);
   if (!(m.mainRight <= m.viewport + 1)) problems.push(`${name}: <main> ends at ${m.mainRight}px on a ${m.viewport}px screen`);
 };
 

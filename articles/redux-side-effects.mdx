@@ -22,11 +22,11 @@ Redux apps broadly have the following structure:
 - Actions are observed by Redux and mapped to **reducer functions**. The reducer functions process the actions (and their payloads) and determine what the new state for the application should be.
 - The resulting state is given back to **Redux**, which merges it into the central store.
 
-![redux structure](/images/redux-structure.png)
+![redux structure](/images/redux-structure.webp)
 
 For this discussion, we can simplify this conceptual model to drop the internal Redux bits.
 
-![simplified redux structure](/images/redux-structure-simplified.png)
+![simplified redux structure](/images/redux-structure-simplified.webp)
 
 The central advantage of this structure is that our app can be deterministic: you can be sure of how the application will behave if it's in a certain state. [This property is the principal motivation behind Redux](https://redux.js.org/understanding/thinking-in-redux/motivation) i.e. if we lost this property, we practically drop the primary advantage of using Redux.
 
@@ -48,7 +48,7 @@ At a conceptual level, we need three things to make this happen:
 2. A way to trigger these processes from within the Redux app. We already have the concept of actions that components can dispatch that we could expand on i.e. we can define a new type of action that can specifically trigger side-effectful processes.
 3. A way to feed the results of the processes back into the app. One relatively simple solution for this (and the one we'll assume here) is to use normal Redux actions to deliver the payload back to our app.
 
-![redux side effect structure](/images/redux-side-effect-conceptual-structure.png)
+![redux side effect structure](/images/redux-side-effect-conceptual-structure.webp)
 
 ## Implementations of side-effectful structures
 
@@ -62,7 +62,7 @@ For both implementations, I'll also provide some of my thoughts around their ben
 
 Doing this allows side-effectful actions to be differentiated from normal ones (`typeof action === "function" ? sideEffect : normalAction`) and sets up a way to run a process outside of Redux (by just running the function itself).
 
-![redux thunk]("/images/redux-thunk.png)
+![redux thunk]("/images/redux-thunk.webp)
 
 With this approach, the components are aware of the _functions_, which they dispatch and those functions execute immediately upon dispatch.
 
@@ -82,7 +82,7 @@ However, coupling components and the functions they need to dispatch has several
 
 On a simplified level `redux-saga` sets up _listeners_ for normal (aka. Redux-like) actions that you define. When an appropriate action is caught, the listeners trigger functions (technically they're _function generators_) called "sagas" that define the potentially side-effectful code you want to run for that action.
 
-![redux saga](/images/redux-saga.png)
+![redux saga](/images/redux-saga.webp)
 
 With this approach, the components only know about _actions_. The sagas and the mapping between actions and sagas are set up when redux-saga is set up, which is independent of the component.
 

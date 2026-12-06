@@ -6,6 +6,7 @@ import {
   S3,
 } from "@aws-sdk/client-s3";
 import { fromIni } from "@aws-sdk/credential-provider-ini";
+import { CloudFront } from "@aws-sdk/client-cloudfront";
 import mime from "mime-types";
 import fs, { createReadStream } from "fs";
 import path from "path";
@@ -81,6 +82,24 @@ function removeHtmlSuffix(fileName: string) {
     return fileName.substring(0, fileName.length - ".html".length);
   }
   return fileName;
+}
+
+/**
+ * Cache policy per file. CloudFront (with a cache policy that honours origin headers,
+ * e.g. the managed CachingOptimized policy) and browsers both follow these.
+ * - Next's hashed build output never changes under the same name: cache for a year.
+ * - Pages and feeds change on every deploy: browsers revalidate, CloudFront keeps 5 minutes.
+ * - Everything else (images, icons): one day.
+ */
+export function getCacheControl(relativePath: string) {
+  const normalised = relativePath.split(path.sep).join("/");
+  if (normalised.startsWith("_next/static/")) {
+    return "public, max-age=31536000, immutable";
+  }
+  if (/\.(html|xml|json|txt)$/.test(normalised) || !path.extname(normalised)) {
+    return "public, max-age=0, s-maxage=300, must-revalidate";
+  }
+  return "public, max-age=86400";
 }
 
 const deploy = async () => {
@@ -162,6 +181,7 @@ const deploy = async () => {
       Bucket: config.bucketName,
       Body: createReadStream(filePath),
       ContentType: mime.lookup(filePath) || undefined,
+      CacheControl: getCacheControl(path.relative(config.distFolder, filePath)),
     };
 
     try {
@@ -243,10 +263,43 @@ const deploy = async () => {
     .map(removeHtmlSuffix);
   await validateUpload(expectedFiles);
 
+  await invalidateCdn();
+
   spinner.stopAndPersist({
     symbol: "🚀",
     text: "Deployment complete",
   });
 };
+
+/**
+ * Clears CloudFront's cache so the new pages are served straight away.
+ * Runs only when CLOUDFRONT_DISTRIBUTION_ID is set. A failure is a warning, not a failed
+ * deploy: pages are cached at the edge for at most 5 minutes (see getCacheControl).
+ */
+async function invalidateCdn() {
+  const distributionId = config.cloudfrontDistributionId;
+  if (!distributionId) {
+    return;
+  }
+
+  const invalidationSpinner = ora("Invalidating CloudFront cache").start();
+  try {
+    const cloudfront = new CloudFront(getS3Config());
+    const result = await cloudfront.createInvalidation({
+      DistributionId: distributionId,
+      InvalidationBatch: {
+        CallerReference: `deploy-${Date.now()}`,
+        Paths: { Quantity: 1, Items: ["/*"] },
+      },
+    });
+    invalidationSpinner.succeed(
+      `CloudFront invalidation ${result.Invalidation?.Id ?? ""} started`,
+    );
+  } catch (err) {
+    invalidationSpinner.warn(
+      chalk.yellow(`CloudFront invalidation failed: ${String(err)}`),
+    );
+  }
+}
 
 void deploy();

@@ -27,5 +27,5 @@
 
 - `check:phone-layout`: at Playwright's iPhone 13 (390px, mobile viewport), every built article
   page and the same articles (plus the sample draft) rendered through the preview kit must fit the
-  screen: the layout grid's column and `<main>` end within the viewport. Wide content scrolls or
+  screen: the document does not scroll sideways and `<main>` ends within the viewport. Wide content scrolls or
   shrinks inside the column. This keeps the preview's phone view and the real site honest together.

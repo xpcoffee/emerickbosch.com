@@ -7,6 +7,8 @@ import { Disclaimer } from "~/app/components/Disclaimer";
 import { PatternArticleList } from "~/app/components/PatternArticleList";
 import IconCheckCircle from "~/app/components/IconCheckCircle";
 import { ModalScale } from "~/app/components/Scale";
+import ArticleImage from "~/app/components/ArticleImage";
+import { H2, H3 } from "~/app/components/AnchoredHeadings";
 
 /**
  * Components available to every article without an import.
@@ -21,4 +23,8 @@ export const mdxComponents = {
   PatternArticleList: PatternArticleList,
   IconCheckCircle: IconCheckCircle,
   ModalScale: ModalScale,
+  ArticleImage: ArticleImage,
+  img: ArticleImage,
+  h2: H2,
+  h3: H3,
 };
