@@ -29,9 +29,9 @@ const Icon = ({ icon }: { icon: IconDefinition }) => {
  * Below lg the card and bar float over text, so they are more opaque to stay readable.
  */
 const glass =
-  " border border-gray-900/5 shadow-lg shadow-gray-900/5 backdrop-blur [-webkit-backdrop-filter:blur(8px)]" +
-  " bg-white/85 lg:bg-white/60" +
-  " dark:border-white/10 dark:bg-slate-800/80 dark:shadow-black/30 lg:dark:bg-slate-800/40";
+  " border border-gray-900/10 shadow-lg shadow-gray-900/10 backdrop-blur [-webkit-backdrop-filter:blur(8px)] lg:border-gray-900/5 lg:shadow-gray-900/5" +
+  " bg-slate-200/85 lg:bg-white/60" +
+  " dark:border-white/10 dark:bg-slate-800/80 dark:shadow-black/30 lg:dark:border-white/10 lg:dark:bg-slate-800/40 lg:dark:shadow-black/30";
 
 /**
  * Article contents.
