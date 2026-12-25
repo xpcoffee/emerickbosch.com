@@ -97,9 +97,9 @@ export const generateMetadata = ({ params }: Props) => {
       url: `https://emerickbosch.com/articles/${params.slug}`,
       images: [
         {
-          url: "https://emerickbosch.com/xpcoffee-icon.svg", // Must be an absolute URL
-          width: 800,
-          height: 600,
+          url: "https://emerickbosch.com/xpcoffee-social.png", // Must be an absolute URL
+          width: 1200,
+          height: 630,
         },
       ],
     },
