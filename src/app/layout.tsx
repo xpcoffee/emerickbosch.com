@@ -29,9 +29,9 @@ export const metadata = {
     url: `https://emerickbosch.com`,
     images: [
       {
-        url: "https://emerickbosch.com/xpcoffee-icon.svg",
-        width: 800,
-        height: 600,
+        url: "https://emerickbosch.com/xpcoffee-social.png",
+        width: 1200,
+        height: 630,
       },
     ],
   },
