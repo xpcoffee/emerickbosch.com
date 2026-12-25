@@ -20,6 +20,9 @@ jobs:
       SKIP_ENV_VALIDATION: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The merge commit and its parents, so the article diff can build the base branch.
+          fetch-depth: 2
 
       - uses: actions/setup-node@v4
         with:
@@ -39,4 +42,11 @@ jobs:
         run: npm run build
 
       - name: Check
+        id: check
         run: npm run check
+
+      # Shows what changed in the article HTML on the run's summary page, whether or not the
+      # change was accepted in .baseline/. HEAD is the merge commit; HEAD^1 is the base branch.
+      - name: Summarise article changes
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.check.outcome != 'skipped' }}
+        run: npm run diff:articles -- HEAD^1

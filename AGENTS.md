@@ -25,7 +25,10 @@ things. Loop iterations may append under "Learned".
 - `npm run check` runs `tsc --noEmit` then every `check:*` script (runs all, lists failures at end).
   `check:baseline` rebuilds automatically if `out/` is stale, so the first run takes ~1-2 min.
 - Build output is deterministic once `/_next/static` chunk/css hashes and `buildId` are
-  normalised (`scripts/lib/normalise.ts`). Refresh baseline with `npm run snapshot`.
+  normalised (`scripts/lib/normalise.ts`).
+- `.baseline/articles.sha256` holds one hash per article page. If `check:baseline` fails, run
+  `npm run diff:articles` to see the HTML changes against `origin/master` (builds it, ~1 min). If they
+  are intended, run `npm run snapshot` and commit the file. Same after a merge conflict in it.
 - Scripts in `scripts/` run with `tsx`; the package is ESM (`"type": "module"`), extensionless
   relative imports work.
 - `check.ts` only discovers `check:*`; scripts named `pending:*` are runnable by hand
