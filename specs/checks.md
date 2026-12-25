@@ -15,11 +15,14 @@
 
 ## Baseline snapshot
 
-- `scripts/snapshot-articles.ts` copies `out/articles/*.html` into `.baseline/articles/`,
-  normalising build hashes (`/_next/static/...` chunk and css file names, `buildId`)
-  so two builds of identical source compare equal.
-- `check:baseline` rebuilds if needed and compares the normalised `out/articles/*.html`
-  with `.baseline/articles/`. It fails listing differing files.
+- `scripts/snapshot-articles.ts` writes one SHA-256 per `out/articles/*.html` page to
+  `.baseline/articles.sha256`. Build hashes (`/_next/static/...` chunk and css file names,
+  `buildId`) are normalised first, so two builds of identical source compare equal.
+- `check:baseline` rebuilds if needed and compares the hashes of the built pages with
+  `.baseline/articles.sha256`. It fails listing differing files.
+- The HTML itself is not committed. `npm run diff:articles [-- <ref>]` builds the base commit and
+  shows what changed, grouping identical changes. The PR workflow runs it and puts the result on
+  the run's summary page. It is informational; `check:baseline` is what fails.
 - `.baseline/` is committed. Refreshing it is a deliberate step (`npm run snapshot`) that a task
   only does when its spec says the HTML is expected to change, and the commit message says so.
 

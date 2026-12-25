@@ -17,6 +17,7 @@
     "check:classes": "tsx scripts/check-classes.ts",
     "check:articles-index": "tsx scripts/check-articles-index.ts",
     "snapshot": "tsx scripts/snapshot-articles.ts",
+    "diff:articles": "tsx scripts/diff-articles.ts",
     "build:kit": "tsx scripts/build-kit.ts",
     "check:kit-loads": "tsx scripts/check-kit-loads.ts",
     "check:kit-smoke": "tsx scripts/check-kit-smoke.ts",
