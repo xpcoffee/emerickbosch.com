@@ -1,108 +1,160 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { type IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { faBars, faHome, faTimes } from "@fortawesome/free-solid-svg-icons";
+import React, { useEffect, useRef, useState } from "react";
 
-/**
- * Draws a FontAwesome icon as a plain SVG, so this client component doesn't pull
- * the FontAwesome React runtime into the browser bundle.
- */
-const Icon = ({ icon }: { icon: IconDefinition }) => {
-  const [width, height, , , path] = icon.icon;
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className="inline-block h-[1em] w-auto"
-      aria-hidden="true"
-      fill="currentColor"
-    >
-      <path d={Array.isArray(path) ? path.join(" ") : path} />
-    </svg>
-  );
+/** Height of the collapsed drawer strip below lg. Keep in sync with `pb-11` in Layout. */
+const STRIP_PX = 44;
+/** How far a drag has to travel before letting go opens or closes the drawer. */
+const DRAG_THRESHOLD_PX = 40;
+
+const useIsDesktop = () => {
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return isDesktop;
 };
 
 /**
- * Frosted-glass surface shared by the contents card and the mobile bar. Tailwind 3 emits only the
- * unprefixed backdrop-filter, so the -webkit- one is added for Safari before 18.
- * Below lg the card and bar float over text, so they are more opaque to stay readable.
- */
-const glass =
-  " border border-gray-900/10 shadow-lg shadow-gray-900/10 backdrop-blur [-webkit-backdrop-filter:blur(8px)] lg:border-gray-900/5 lg:shadow-gray-900/5" +
-  " bg-slate-200/85 lg:bg-white/60" +
-  " dark:border-white/10 dark:bg-slate-800/80 dark:shadow-black/30 lg:dark:border-white/10 lg:dark:bg-slate-800/40 lg:dark:shadow-black/30";
-
-/**
  * Article contents.
- * - Below lg: a small floating bar (Home, Contents) that opens a card above it.
- * - From lg: a sticky card to the left of the article.
- *
- * Uses box-shadow rather than a CSS filter: a filter on a fixed element makes mobile Safari
- * repaint it while scrolling, which showed as the bar clipping and jumping.
+ * - Below lg: a drawer docked to the bottom edge. Collapsed, only a slim full-width strip shows;
+ *   tap it or drag it up to open the section list, drag down, tap outside or press Escape to
+ *   close. The strip is opaque, so it reads as part of the page rather than floating over text.
+ * - From lg: a sticky glass card to the left of the article.
  */
 export const ToolPanel = ({
   children,
   className = "",
 }: React.PropsWithChildren<{ className?: string }>) => {
-  const [showPanel, setShowPanel] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [dragY, setDragY] = useState<number | null>(null);
+  const drag = useRef<{ startY: number; moved: boolean } | null>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const isDesktop = useIsDesktop();
+
+  // Keep the collapsed list out of the tab order and away from screen readers on phones.
+  useEffect(() => {
+    if (list.current) list.current.inert = !isDesktop && !open;
+  }, [isDesktop, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   if (!children) {
     return null;
   }
 
-  // Close the mobile card after following a heading link.
-  const onPanelClick = (event: React.MouseEvent) => {
-    if ((event.target as HTMLElement).closest("a")) {
-      setShowPanel(false);
-    }
+  /** Distance the sheet is pushed down when closed: everything but the strip. */
+  const closedOffset = () => (sheet.current?.offsetHeight ?? STRIP_PX) - STRIP_PX;
+
+  const onPointerDown = (event: React.PointerEvent) => {
+    drag.current = { startY: event.clientY, moved: false };
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   };
 
+  const onPointerMove = (event: React.PointerEvent) => {
+    if (!drag.current) return;
+    const delta = event.clientY - drag.current.startY;
+    if (Math.abs(delta) > 4) drag.current.moved = true;
+    if (!drag.current.moved) return;
+    const base = open ? 0 : closedOffset();
+    setDragY(Math.min(Math.max(base + delta, 0), closedOffset()));
+  };
+
+  const onPointerUp = (event: React.PointerEvent) => {
+    const current = drag.current;
+    drag.current = null;
+    setDragY(null);
+    if (!current) return;
+    if (!current.moved) {
+      setOpen((previous) => !previous);
+      return;
+    }
+    const delta = event.clientY - current.startY;
+    if (delta < -DRAG_THRESHOLD_PX) setOpen(true);
+    else if (delta > DRAG_THRESHOLD_PX) setOpen(false);
+  };
+
+  // Close the drawer after following a heading link.
+  const onListClick = (event: React.MouseEvent) => {
+    if ((event.target as HTMLElement).closest("a")) setOpen(false);
+  };
+
+  const translate =
+    dragY !== null ? `${dragY}px` : open ? "0px" : `calc(100% - ${STRIP_PX}px)`;
+
   return (
-    <aside
-      aria-label="Article contents"
-      className={
-        className +
-        " pointer-events-none fixed inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 px-3" +
-        " pb-[max(0.75rem,env(safe-area-inset-bottom))]" +
-        " lg:pointer-events-auto lg:sticky lg:top-0 lg:block lg:max-h-screen lg:justify-self-end" +
-        " lg:overflow-y-auto lg:px-3 lg:py-8"
-      }
-    >
+    <>
       <div
-        onClick={onPanelClick}
+        aria-hidden="true"
+        onClick={() => setOpen(false)}
         className={
-          "pointer-events-auto max-h-[60vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl p-3" +
-          glass +
-          " lg:max-h-none lg:w-auto lg:max-w-[280px] lg:overflow-visible lg:p-4" +
-          (showPanel ? "" : " hidden lg:block")
+          "fixed inset-0 z-20 bg-black/30 transition-opacity duration-200 lg:hidden" +
+          (open ? " opacity-100" : " pointer-events-none opacity-0")
+        }
+      />
+      <aside
+        aria-label="Article contents"
+        className={
+          className +
+          " fixed inset-x-0 bottom-0 z-30" +
+          " lg:sticky lg:top-0 lg:z-auto lg:block lg:max-h-screen lg:justify-self-end lg:overflow-y-auto lg:px-3 lg:py-8"
         }
       >
-        {children}
-      </div>
-      <div
-        className={
-          "pointer-events-auto flex h-11 w-44 items-center rounded-full text-gray-600 dark:text-gray-300 lg:hidden" +
-          glass
-        }
-      >
-        <Link
-          href="/"
-          className="flex h-full flex-1 items-center justify-center rounded-l-full text-gray-600 visited:text-gray-600 dark:text-gray-300 dark:visited:text-gray-300"
-          aria-label="Home"
+        <div
+          ref={sheet}
+          style={{ "--drawer-y": translate } as React.CSSProperties}
+          className={
+            "flex max-h-[75vh] flex-col rounded-t-2xl border-t border-gray-900/10 bg-slate-50 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,23,42,0.08)]" +
+            " translate-y-[var(--drawer-y)] dark:border-white/10 dark:bg-slate-800 dark:shadow-[0_-4px_16px_rgba(0,0,0,0.4)]" +
+            (dragY === null ? " transition-transform duration-200 ease-out motion-reduce:transition-none" : "") +
+            // From lg: the glass card.
+            " lg:w-auto lg:max-w-[280px] lg:translate-y-0 lg:rounded-2xl lg:border lg:border-gray-900/5 lg:bg-white/60 lg:p-4" +
+            " lg:shadow-lg lg:shadow-gray-900/5 lg:backdrop-blur lg:[-webkit-backdrop-filter:blur(8px)] lg:transition-none" +
+            " lg:dark:border-white/10 lg:dark:bg-slate-800/40 lg:dark:shadow-black/30"
+          }
         >
-          <Icon icon={faHome} />
-        </Link>
-        <span className="h-5 w-px bg-gray-900/10 dark:bg-white/10" aria-hidden="true" />
-        <button
-          className="flex h-full flex-1 items-center justify-center rounded-r-full"
-          onClick={() => setShowPanel((previous) => !previous)}
-          aria-label={showPanel ? "Close contents" : "Contents"}
-          aria-expanded={showPanel}
-        >
-          <Icon icon={showPanel ? faTimes : faBars} />
-        </button>
-      </div>
-    </aside>
+          <button
+            type="button"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={() => {
+              drag.current = null;
+              setDragY(null);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setOpen((previous) => !previous);
+              }
+            }}
+            aria-expanded={open}
+            aria-label={open ? "Close contents" : "Open contents"}
+            className="flex shrink-0 touch-none select-none flex-col items-center justify-center gap-1 text-sm text-gray-500 dark:text-gray-400 lg:hidden"
+            style={{ height: STRIP_PX }}
+          >
+            <span className="h-1 w-9 rounded-full bg-gray-400/60 dark:bg-gray-500/60" />
+            <span className="quicksand leading-none">Contents</span>
+          </button>
+          <div
+            ref={list}
+            onClick={onListClick}
+            className="overflow-y-auto overscroll-contain px-3 pb-4 lg:overflow-visible lg:p-0"
+          >
+            {children}
+          </div>
+        </div>
+      </aside>
+    </>
   );
 };
