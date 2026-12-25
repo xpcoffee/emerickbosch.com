@@ -29,7 +29,7 @@ const LayoutContents = ({ children, toolPanelContents }: LayoutProps) => {
   const hasPanel = Boolean(toolPanelContents);
 
   return (
-    <div id="app-layout" className={hasPanel ? "pb-16 lg:pb-0" : undefined}>
+    <div id="app-layout" className={hasPanel ? "pb-11 lg:pb-0" : undefined}>
       <header className="mx-auto grid w-full max-w-[900px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pt-4 md:px-5 md:pt-6">
         <Title className="justify-self-start" titleText="emerickbosch.com" />
         <Link className="justify-self-center" href="/" aria-label="Home">
