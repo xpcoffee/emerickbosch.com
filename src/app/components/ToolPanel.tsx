@@ -25,7 +25,7 @@ const useIsDesktop = () => {
  *   tap it or drag it up to open the section list, drag down, tap outside or press Escape to
  *   close. The strip is opaque, so it reads as part of the page rather than floating over text.
  * - From lg: a sticky, borderless list to the left of the article. It rests faded and brightens on
- *   hover or keyboard focus, with a thin rail marking the section being read.
+ *   hover or keyboard focus.
  */
 export const ToolPanel = ({
   children,
@@ -50,7 +50,7 @@ export const ToolPanel = ({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Mark the link of the section being read (shown on the rail from lg, and in the drawer).
+  // Mark the link of the section being read (highlighted in the phone drawer).
   useEffect(() => {
     const links = Array.from(list.current?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]') ?? []);
     const targets = links.map((link) =>
