@@ -24,7 +24,8 @@ const useIsDesktop = () => {
  * - Below lg: a drawer docked to the bottom edge. Collapsed, only a slim full-width strip shows;
  *   tap it or drag it up to open the section list, drag down, tap outside or press Escape to
  *   close. The strip is opaque, so it reads as part of the page rather than floating over text.
- * - From lg: a sticky glass card to the left of the article.
+ * - From lg: a sticky, borderless list to the left of the article. It rests faded and brightens on
+ *   hover or keyboard focus, with a thin rail marking the section being read.
  */
 export const ToolPanel = ({
   children,
@@ -48,6 +49,32 @@ export const ToolPanel = ({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+
+  // Mark the link of the section being read (shown on the rail from lg, and in the drawer).
+  useEffect(() => {
+    const links = Array.from(list.current?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]') ?? []);
+    const targets = links.map((link) =>
+      document.getElementById(decodeURIComponent(link.getAttribute("href")!.slice(1))),
+    );
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = -1;
+      targets.forEach((target, index) => {
+        if (target && target.getBoundingClientRect().top < 120) current = index;
+      });
+      links.forEach((link, index) => link.toggleAttribute("data-active", index === current));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   if (!children) {
     return null;
@@ -117,10 +144,9 @@ export const ToolPanel = ({
             "flex max-h-[75vh] flex-col rounded-t-2xl border-t border-gray-900/10 bg-slate-50 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,23,42,0.08)]" +
             " translate-y-[var(--drawer-y)] dark:border-white/10 dark:bg-slate-800 dark:shadow-[0_-4px_16px_rgba(0,0,0,0.4)]" +
             (dragY === null ? " transition-transform duration-200 ease-out motion-reduce:transition-none" : "") +
-            // From lg: the glass card.
-            " lg:w-auto lg:max-w-[280px] lg:translate-y-0 lg:rounded-2xl lg:border lg:border-gray-900/5 lg:bg-white/60 lg:p-4" +
-            " lg:shadow-lg lg:shadow-gray-900/5 lg:backdrop-blur lg:[-webkit-backdrop-filter:blur(8px)] lg:transition-none" +
-            " lg:dark:border-white/10 lg:dark:bg-slate-800/40 lg:dark:shadow-black/30"
+            // From lg: no card at all, just the list (see `.article-contents` in globals.css).
+            " lg:w-auto lg:max-w-[260px] lg:translate-y-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:pb-0 lg:shadow-none lg:transition-none" +
+            " lg:dark:bg-transparent lg:dark:shadow-none"
           }
         >
           <button
@@ -149,7 +175,7 @@ export const ToolPanel = ({
           <div
             ref={list}
             onClick={onListClick}
-            className="overflow-y-auto overscroll-contain px-3 pb-4 lg:overflow-visible lg:p-0"
+            className="article-contents overflow-y-auto overscroll-contain px-3 pb-4 lg:overflow-visible lg:p-0"
           >
             {children}
           </div>

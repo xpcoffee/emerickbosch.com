@@ -88,3 +88,53 @@ details summary > * {
   max-width: 900px;
 }
 
+
+/*
+ * Article contents (ToolPanel + ArticleHeadings). Sub-headings are smaller and dimmer; the link of
+ * the section being read gets [data-active]. From lg the list rests faded and brightens quickly on
+ * hover or keyboard focus, fading back slowly; a thin rail on the left marks the current section.
+ */
+.article-contents ul ul a {
+  @apply text-[0.875rem] text-gray-500 visited:text-gray-500 dark:text-gray-400 dark:visited:text-gray-400;
+}
+
+.article-contents a[data-active] {
+  @apply text-orange-500 visited:text-orange-500 dark:text-orange-400 dark:visited:text-orange-400;
+}
+
+@media (min-width: 1024px) {
+  .article-contents {
+    opacity: 0.5;
+    transition: opacity 0.7s ease-in;
+  }
+
+  .article-contents:hover,
+  .article-contents:focus-within {
+    opacity: 1;
+    transition: opacity 0.15s ease-out;
+  }
+
+  .article-contents > ul {
+    @apply border-l border-gray-900/10 dark:border-white/10;
+  }
+
+  .article-contents a {
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    padding-left: 0.875rem;
+  }
+
+  .article-contents ul ul a {
+    padding-left: 1.875rem;
+  }
+
+  .article-contents a[data-active] {
+    border-left-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-contents {
+    transition: none !important;
+  }
+}
