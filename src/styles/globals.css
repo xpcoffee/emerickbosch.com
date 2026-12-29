@@ -88,3 +88,46 @@ details summary > * {
   max-width: 900px;
 }
 
+
+/*
+ * Article contents (ToolPanel + ArticleHeadings). Sub-headings are smaller and dimmer. Below lg
+ * (the drawer) the link of the section being read is highlighted via [data-active]. From lg the
+ * list rests faded and brightens quickly on hover or keyboard focus, fading back slowly; there is
+ * no box, and sub-headings hang off a hairline guide.
+ */
+.article-contents ul ul a {
+  @apply text-[0.875rem] text-gray-500 visited:text-gray-500 dark:text-gray-400 dark:visited:text-gray-400;
+}
+
+@media (max-width: 1023px) {
+  .article-contents a[data-active] {
+    @apply text-orange-500 visited:text-orange-500 dark:text-orange-400 dark:visited:text-orange-400;
+  }
+}
+
+@media (min-width: 1024px) {
+  .article-contents {
+    opacity: 0.4;
+    transition: opacity 0.7s ease-in;
+  }
+
+  .article-contents:hover,
+  .article-contents:focus-within {
+    opacity: 1;
+    transition: opacity 0.15s ease-out;
+  }
+
+  .article-contents ul ul {
+    @apply ml-3 border-l border-gray-900/10 dark:border-white/10;
+  }
+
+  .article-contents ul ul a {
+    padding-left: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-contents {
+    transition: none !important;
+  }
+}
