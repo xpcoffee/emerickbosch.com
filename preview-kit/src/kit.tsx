@@ -11,8 +11,8 @@ import { evaluate } from "@mdx-js/mdx";
 import { mdxComponents } from "~/mdx/components";
 import { rehypePlugins, remarkPlugins } from "~/mdx/options";
 import { LayoutContents } from "~/app/components/Layout";
+import { ArticleHeader } from "~/app/components/ArticleHeader";
 import { ArticleListItem } from "~/app/components/ArticleListItem";
-import { getIcon } from "~/utils/fontAwesome";
 import { AssetResolverContext, resolveHref, type ResolveAsset } from "./assets";
 import { compileComponent } from "./compile";
 
@@ -150,7 +150,6 @@ async function renderArticle(
 
   const compileErrors = [...errors];
   const onRenderError = (message: string) => errors.push(message);
-  const icon = getIcon(frontmatter.faIcon);
 
   const tree = (
     <AssetResolverContext.Provider value={resolve}>
@@ -158,10 +157,11 @@ async function renderArticle(
       <ErrorBoundary label="Render" onError={onRenderError}>
         <LayoutContents>
           <article>
-            <h1>
-              {icon}
-              {frontmatter.title}
-            </h1>
+            <ArticleHeader
+              title={frontmatter.title}
+              description={descriptionOf(frontmatter)}
+              lastEdit={lastEditOf(frontmatter)}
+            />
             {Content && (
               <ErrorBoundary label="Render" onError={onRenderError}>
                 <Content components={components} />
@@ -210,26 +210,31 @@ function toDate(value: unknown): Date | undefined {
   return undefined;
 }
 
+type Meta = Record<string, unknown>;
+
+const descriptionOf = ({ description }: Meta): string | undefined =>
+  typeof description === "string" ? description : undefined;
+
+/** Same default as the frontmatter schema: lastEdit falls back to date. */
+const lastEditOf = ({ lastEdit, date }: Meta): Date | undefined =>
+  toDate(lastEdit) ?? toDate(date);
+
 /** Renders the home page card for an article, as `src/app/page.tsx` does for each entry. */
 function renderListItem(opts: RenderListItemOptions): void {
   const { target, frontmatter, slug } = opts;
-  const description =
-    typeof frontmatter.description === "string" ? frontmatter.description : undefined;
-  // Same default as the frontmatter schema: lastEdit falls back to date.
-  const lastEdit = toDate(frontmatter.lastEdit) ?? toDate(frontmatter.date);
   const item = (
     <ArticleListItem
       articlePath={slug}
       title={frontmatter.title}
-      description={description}
+      description={descriptionOf(frontmatter)}
       faIconName={frontmatter.faIcon}
-      lastEdit={lastEdit}
+      lastEdit={lastEditOf(frontmatter)}
     />
   );
   const isList = target.tagName === "UL" || target.tagName === "OL";
   const root = rootFor(target);
   flushSync(() =>
-    root.render(isList ? item : <ul className="ml-0 mt-3 list-none">{item}</ul>),
+    root.render(isList ? item : <ul className="article-list">{item}</ul>),
   );
 }
 

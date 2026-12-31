@@ -9,12 +9,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 const SocialInfo = ({ className }: { className?: string }) => {
   return (
     <div
-      className={`${className} flex flex-col gap-3 items-center md:items-start md:gap-1 md:text-sm quicksand`}
+      className={`${className} flex flex-col items-start gap-2 md:gap-1`}
     >
       <div>
         <FontAwesomeIcon className="mr-2" icon={faGithub} />
         <a
-          className="dark:text-indigo-300 dark:visited:text-indigo-300"
           href="https://github.com/xpcoffee"
         >
           xpcoffee
@@ -23,7 +22,6 @@ const SocialInfo = ({ className }: { className?: string }) => {
       <div>
         <FontAwesomeIcon className="mr-2" icon={faTwitter} />
         <a
-          className="dark:text-indigo-300 dark:visited:text-indigo-300"
           href="https://twitter.com/explodedcoffee"
         >
           explodedcoffee
@@ -32,7 +30,6 @@ const SocialInfo = ({ className }: { className?: string }) => {
       <div>
         <FontAwesomeIcon className="mr-2" icon={faLinkedin} />
         <a
-          className="dark:text-indigo-300 dark:visited:text-indigo-300"
           href="https://www.linkedin.com/in/emerickbosch"
         >
           emerickbosch

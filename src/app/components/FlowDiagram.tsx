@@ -20,7 +20,7 @@ type FlowDiagramProps = {
 };
 
 const ShapeIcon = ({ shape }: { shape: Shape }) => (
-  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" className="text-orange-400">
+  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" className="text-accent">
     {shape === "square" && <rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="currentColor" />}
     {shape === "circle" && <circle cx="6" cy="6" r="4.75" fill="currentColor" />}
     {shape === "triangle" && <path d="M6 1.2 L11 10.8 L1 10.8 Z" fill="currentColor" />}
@@ -29,7 +29,7 @@ const ShapeIcon = ({ shape }: { shape: Shape }) => (
 );
 
 const Arrow = () => (
-  <div aria-hidden="true" className="flex items-center justify-center text-gray-400 md:px-1">
+  <div aria-hidden="true" className="flex items-center justify-center text-soft md:px-1">
     <span className="md:hidden">↓</span>
     <span className="hidden md:inline">→</span>
   </div>
@@ -43,9 +43,9 @@ export default function FlowDiagram({ title, stages, loop }: FlowDiagramProps) {
         {stages.map((stage, index) => (
           <React.Fragment key={stage.label}>
             {index > 0 && <Arrow />}
-            <div className="flex-1 rounded-lg border border-gray-300 p-3 dark:border-slate-600">
-              <div className="font-bold text-gray-700 dark:text-gray-300">{stage.label}</div>
-              <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">{stage.note}</div>
+            <div className="flex-1 border-2 border-ink p-3">
+              <div className="font-bold text-ink">{stage.label}</div>
+              <div className="mt-1 text-sm text-ink">{stage.note}</div>
               <div className="mt-3 flex flex-wrap gap-1" aria-hidden="true">
                 {stage.items.map((shape, i) => (
                   <ShapeIcon key={i} shape={shape} />
@@ -56,7 +56,7 @@ export default function FlowDiagram({ title, stages, loop }: FlowDiagramProps) {
         ))}
       </div>
       {loop && (
-        <div className="mt-2 rounded-lg border border-dashed border-gray-300 px-3 py-2 text-center text-sm text-gray-600 dark:border-slate-600 dark:text-gray-400">
+        <div className="mt-2 border-2 border-dashed border-ink px-3 py-2 text-center text-sm text-ink">
           ↺ {loop}
         </div>
       )}

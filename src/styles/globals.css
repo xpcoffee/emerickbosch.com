@@ -2,36 +2,241 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * The poster: a worn mid-century company poster. Aged paper, scuffed ink, four stripes, lowercase
+ * League Spartan headings and Jost text. Dark mode is the same poster on coffee-dark paper.
+ */
+@font-face {
+  font-family: "League Spartan";
+  src: url("/fonts/league-spartan.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Jost";
+  src: url("/fonts/jost.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+html {
+  /* Reserve the scrollbar's space so pages don't shift between short and long content */
+  scrollbar-gutter: stable;
+  /* Keep heading anchors clear of the top edge when jumping from the contents panel */
+  scroll-padding-top: 1.5rem;
+}
+
+/*
+ * Theme colours live on `body`, not `:root`, and dark values go through `dark:`, so the preview
+ * kit's theme switch (`.kit-light` / `.kit-dark` on `<html>`) works on them too.
+ */
+body {
+  --paper: #e9ddc0;
+  --ink: #2a2624;
+  --soft: #665a4b;
+  --accent: #d25a1e;
+  --mark: #4c8580;
+  --icon: #6a3a20;
+  --hair: #2a262450;
+  --wash: #2a26241a;
+  --field: #f4ebd6;
+  --panel: #2a2624;
+  --teal: #4c8580;
+  --mustard: #dfa035;
+  --orange: #d25a1e;
+  --brown: #6a3a20;
+  --edge: #6a3a2030;
+  --clouds: url("/textures/clouds.webp");
+  --grain: url("/textures/paper.webp");
+  @apply dark:[--paper:#211c19] dark:[--ink:#e9ddc0] dark:[--soft:#a99c84];
+  @apply dark:[--accent:#ee7434] dark:[--mark:#6fb0a9] dark:[--icon:#dfa035];
+  @apply dark:[--hair:#e9ddc038] dark:[--wash:#e9ddc01c] dark:[--field:#352d28];
+  @apply dark:[--panel:#15110f] dark:[--brown:#8a4f2c] dark:[--edge:#00000066];
+  @apply dark:[--clouds:url("/textures/clouds-dark.webp")];
+  @apply dark:[--grain:url("/textures/paper-dark.webp")];
+
+  position: relative;
+  color: var(--ink);
+  background:
+    var(--clouds) 0 0 / 1700px 1500px,
+    var(--grain) 0 0 / 512px,
+    var(--paper);
+  font:
+    430 18px/1.6 Jost,
+    "Century Gothic",
+    Futura,
+    sans-serif;
+}
+
+/* Darker, worn edges */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, var(--edge));
+}
+
+/* Ink worn off in patches: the mask lets the paper through. */
+.stripes,
+.badge img,
+.badge::after,
+.quote {
+  -webkit-mask: url("/textures/scuff.webp") 0 0 / 760px;
+  mask: url("/textures/scuff.webp") 0 0 / 760px;
+}
+
+/* ---- Text ---- */
+
 a {
-  @apply text-indigo-800 visited:text-purple-700 hover:text-indigo-800 dark:text-orange-300 visited:dark:text-orange-300 hover:dark:text-indigo-300;
+  color: inherit;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+input:is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--accent);
+}
+
+main a:not(.article-list a) {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 4px;
+}
+
+/* Lists get focus for screen readers; a ring around a whole list is noise. */
+ul:focus-visible {
+  outline-width: 1px;
 }
 
 p {
-  @apply mb-2;
+  margin-bottom: 1em;
 }
 
-.quicksand {
-  font-family: "serif";
+strong,
+b {
+  font-weight: 700;
+}
+
+h1,
+h2,
+h3,
+h4,
+.article-list-title {
+  font-family: "League Spartan", "Century Gothic", sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: lowercase;
+  text-wrap: balance;
 }
 
 h1 {
-  @apply quicksand mb-2 mt-8 text-3xl dark:text-gray-300;
-}
-
-.title {
-  @apply mt-1;
+  font-size: clamp(40px, 6.2vw, 78px);
+  line-height: 0.94;
+  overflow-wrap: break-word;
 }
 
 h2 {
-  @apply quicksand mb-2 mt-8 w-full border border-dashed border-transparent border-b-gray-700 pb-1 text-2xl text-gray-700 dark:border-b-gray-300 dark:text-gray-300;
+  margin: 1.7em 0 0.55em;
+  font-size: clamp(29px, 3.6vw, 40px);
+}
+
+/* Four small stripes above each section of an article */
+article h2 {
+  padding-top: 26px;
+  background:
+    linear-gradient(var(--teal) 0 0) 0 0 / 28px 8px,
+    linear-gradient(var(--mustard) 0 0) 32px 0 / 28px 8px,
+    linear-gradient(var(--orange) 0 0) 64px 0 / 28px 8px,
+    linear-gradient(var(--brown) 0 0) 96px 0 / 28px 8px;
+  background-repeat: no-repeat;
 }
 
 h3 {
-  @apply quicksand mb-4 mt-8 text-xl text-gray-700 dark:text-gray-300;
+  margin: 1.5em 0 0.5em;
+  font-size: 27px;
 }
 
 h4 {
-  @apply mb-2 mt-6 text-xl text-gray-700 dark:text-gray-300;
+  margin: 1.4em 0 0.4em;
+  font-size: 22px;
+}
+
+/* Comfortable line length; figures, code and tables use the full column. */
+article > :is(p, ul, ol, h2, h3, h4, details) {
+  max-width: 700px;
+}
+
+ol {
+  @apply mb-4 ml-6 mt-2 list-decimal;
+}
+
+ul {
+  @apply mb-4 ml-6 mt-2 list-disc;
+}
+
+li {
+  margin: 0.3em 0;
+}
+
+li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+hr {
+  margin: 2em 0;
+  border: 0;
+  border-top: 3px solid var(--ink);
+}
+
+/* Wide tables scroll inside the column instead of stretching the page. */
+table {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+
+td,
+th {
+  padding: 9px 18px 9px 0;
+  border-bottom: 1.5px solid var(--hair);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  border-bottom: 4px solid var(--ink);
+  font-weight: 700;
+}
+
+select,
+input:not([type="checkbox"], [type="radio"], [type="range"]) {
+  padding: 4px 8px;
+  border: 2px solid var(--ink);
+  background: var(--field);
+}
+
+:not(pre) > code {
+  padding: 0.08em 0.32em;
+  background: var(--wash);
+  font-size: 0.84em;
 }
 
 pre code {
@@ -39,75 +244,294 @@ pre code {
   width: 100%;
 }
 
-html {
-  /* Reserve the scrollbar's space so pages don't shift between short and long content */
-  scrollbar-gutter: stable;
-  /* Keep heading anchors clear of the top edge when jumping from the contents panel */
-  scroll-padding-top: 1rem;
-}
-
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  @apply text-gray-800 dark:bg-slate-900 dark:text-gray-400;
-}
-
-ol {
-  @apply mb-3 ml-6 mt-2 list-decimal;
-}
-
-ul {
-  @apply mb-3 ml-6 mt-2 list-disc;
-}
-
-table {
-  @apply mb-3 dark:bg-slate-700;
-}
-
-td,
-th {
-  @apply border border-gray-300 p-2 text-gray-700 dark:text-gray-300;
-}
-
-img {
-  @apply rounded-lg;
+/* Diagrams: printed onto light paper, on a light card in dark mode so their black lines show. */
+article img {
+  mix-blend-mode: multiply;
+  @apply dark:bg-[#e9ddc0] dark:mix-blend-normal dark:[filter:sepia(.35)_brightness(.9)];
 }
 
 figure {
-  @apply my-8;
+  @apply my-9;
 }
 
 figcaption {
-  @apply my-4 text-center text-sm italic;
+  @apply my-4 text-base font-medium;
 }
 
 details summary > * {
   display: inline;
 }
 
+.about-snek {
+  mix-blend-mode: multiply;
+  @apply dark:mix-blend-normal;
+}
+
+/* Intro notes in some articles use this class. */
+span.quicksand {
+  font-weight: 500;
+}
+
 .read-width {
   max-width: 900px;
 }
 
+/* ---- Banner and footer ---- */
+
+.stripes {
+  display: grid;
+  gap: 4px;
+  background: var(--paper);
+}
+
+.stripes i {
+  height: clamp(8px, 1.2vw, 14px);
+  background: var(--teal);
+}
+
+.stripes i:nth-child(2) {
+  background: var(--mustard);
+}
+
+.stripes i:nth-child(3) {
+  background: var(--orange);
+}
+
+.stripes i:nth-child(4) {
+  background: var(--brown);
+}
+
+.site-header {
+  position: relative;
+  /* The rotated stain must not make the page scroll sideways. */
+  overflow-x: clip;
+}
+
+.site-header nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px max(5vw, 20px) 0;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.site-header nav a {
+  padding: 8px 0;
+}
+
+.banner {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.banner > * {
+  grid-area: 1 / 1;
+}
+
+.banner .stripes {
+  width: 100%;
+}
+
+/* The badge shrinks with the screen, and the file drops detail as it does. */
+.badge {
+  position: relative;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.badge img {
+  width: clamp(88px, 13vw, 160px);
+  height: auto;
+}
+
+.badge::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.stain {
+  position: absolute;
+  top: 96%;
+  right: 2vw;
+  width: clamp(140px, 16vw, 230px);
+  aspect-ratio: 1;
+  background: url("/textures/cup-ring.webp") center / contain no-repeat;
+  transform: rotate(24deg);
+  pointer-events: none;
+  @apply dark:opacity-[.55] dark:[filter:brightness(1.9)];
+}
+
+.site-footer {
+  color: var(--soft);
+  font-size: 16px;
+}
+
+.site-footer .stripes i {
+  height: 9px;
+}
+
+@media (min-width: 768px) {
+  .site-header nav {
+    padding-top: 22px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* ---- Article header, lists and quotes ---- */
+
+time {
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.article-header {
+  margin-bottom: 36px;
+}
+
+.article-header h1 {
+  margin-bottom: 0.35em;
+}
+
+.article-header p {
+  max-width: 32em;
+  margin-bottom: 10px;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.38;
+}
+
+.article-header time {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.article-list,
+article > .article-list {
+  max-width: none;
+  margin: 22px 0 0;
+  padding: 12px 0 0;
+  border-top: 5px solid var(--ink);
+  list-style: none;
+}
+
+.article-list li {
+  margin: 0;
+}
+
+.article-list li + li {
+  border-top: 1.5px solid var(--hair);
+}
+
+.article-list a {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 3px 14px;
+  padding: 14px 0 15px;
+}
+
+.article-list-icon {
+  grid-row: 1 / span 3;
+  color: var(--icon);
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.article-list-icon svg {
+  margin: 0;
+}
+
+.article-list-title {
+  font-size: 24px;
+  line-height: 1.08;
+}
+
+.article-list-description {
+  grid-column: 2;
+  max-width: 38em;
+  line-height: 1.4;
+}
+
+.article-list time {
+  grid-column: 2;
+}
+
+.article-list a:hover .article-list-icon {
+  color: inherit;
+}
+
+@media (min-width: 768px) {
+  .article-list a {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+
+  .article-list-title {
+    font-size: 26px;
+  }
+
+  .article-list time {
+    grid-area: 1 / 3;
+    padding-top: 2px;
+  }
+}
+
+.quote {
+  margin: 38px 0;
+  padding: 34px clamp(22px, 4vw, 44px) 30px;
+  background: var(--orange);
+  color: #f4ebd6;
+  font:
+    700 clamp(25px, 3.2vw, 36px) / 1.08 "League Spartan",
+    "Century Gothic",
+    sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.quote p {
+  margin: 0;
+}
+
+.quote cite {
+  display: block;
+  margin-top: 14px;
+  font: 700 19px/1.3 Jost, sans-serif;
+  letter-spacing: 0;
+}
 
 /*
- * Article contents (ToolPanel + ArticleHeadings). Sub-headings are smaller and dimmer. Below lg
- * (the drawer) the link of the section being read is highlighted via [data-active]. From lg the
- * list rests faded and brightens quickly on hover or keyboard focus, fading back slowly; there is
- * no box, and sub-headings hang off a hairline guide.
+ * Article contents (ToolPanel + ArticleHeadings). Sub-headings are smaller. Below lg (the drawer)
+ * the link of the section being read is highlighted via [data-active]. From lg the list rests
+ * faded and brightens quickly on hover or keyboard focus, fading back slowly.
  */
+.article-contents {
+  font-size: 18px;
+}
+
+.article-contents li {
+  margin: 0;
+}
+
 .article-contents ul ul a {
-  @apply text-[0.875rem] text-gray-500 visited:text-gray-500 dark:text-gray-400 dark:visited:text-gray-400;
+  font-size: 16px;
 }
 
 @media (max-width: 1023px) {
+  .article-contents a:hover,
   .article-contents a[data-active] {
-    @apply text-orange-500 visited:text-orange-500 dark:text-orange-400 dark:visited:text-orange-400;
+    color: var(--mustard);
   }
 }
 
 @media (min-width: 1024px) {
   .article-contents {
-    opacity: 0.4;
+    font-size: 16px;
+    opacity: 0.55;
     transition: opacity 0.7s ease-in;
   }
 
@@ -118,11 +542,13 @@ details summary > * {
   }
 
   .article-contents ul ul {
-    @apply ml-3 border-l border-gray-900/10 dark:border-white/10;
+    margin-left: 0.75rem;
+    border-left: 1px solid var(--hair);
   }
 
   .article-contents ul ul a {
     padding-left: 0.875rem;
+    font-size: 15px;
   }
 }
 

@@ -161,7 +161,9 @@ export async function buildKitCss(extraContent: string[] = []): Promise<void> {
     from: CSS_SOURCES[0],
     to: kitCssPath,
   });
-  writeFileSync(kitCssPath, result.css);
+  // The site serves fonts and textures from its root; next to kit.css in an artifact they are
+  // relative (see SITE_ASSETS in assemble-artifact.ts).
+  writeFileSync(kitCssPath, result.css.replace(/url\((["']?)\/(?=fonts\/|textures\/)/g, "url($1"));
 }
 
 /** Builds articles-index.json, kit.js and kit.css. Returns the version baked into kit.js. */

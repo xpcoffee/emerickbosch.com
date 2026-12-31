@@ -36,7 +36,7 @@ export const ARTIFACT_CSP = [
   "default-src 'none'",
   `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${CDNS} https://${TAILWIND_CDN}`,
   `style-src 'self' 'unsafe-inline' ${CDNS} https://${TAILWIND_CDN}`,
-  "font-src https://fonts.gstatic.com",
+  "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   "connect-src 'self'",
   "frame-src 'self'",
@@ -122,7 +122,8 @@ try {
   }
 
   // Article: title, component, image.
-  const h1 = (await page.locator("#tpl-article article h1").innerText()).trim();
+  // textContent: the site shows headings in lowercase with CSS, which innerText would follow.
+  const h1 = ((await page.locator("#tpl-article article h1").textContent()) ?? "").trim();
   if (h1 !== title) fail(`h1 is ${JSON.stringify(h1)}, expected ${JSON.stringify(title)}`);
 
   const checklist = page.locator("#tpl-article [data-review-checklist]");
@@ -210,7 +211,7 @@ try {
   // Views.
   await clickControl(page, "view", "card");
   const card = page.locator("#tpl-card li");
-  if (!(await card.isVisible()) || !(await card.innerText()).includes(title)) {
+  if (!(await card.isVisible()) || !(await card.textContent())?.includes(title)) {
     fail("home card view does not show the title");
   }
   await clickControl(page, "view", "mdx");

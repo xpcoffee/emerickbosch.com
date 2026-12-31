@@ -1,8 +1,8 @@
 /**
  * `npm run build:artifact -- <draft-dir> <out-dir>`: lays out the files of the article template
  * artifact (specs/article-template.md) in `<out-dir>`, ready to publish as a multi-file artifact:
- * `index.html` (preview-kit/template), `kit.js` / `kit.css` (freshly built), the site logo the
- * layout shows (`xpcoffee-icon.svg`, from public/), and the draft's own files (`article.mdx`,
+ * `index.html` (preview-kit/template), `kit.js` / `kit.css` (freshly built), the badge, fonts
+ * and textures the layout uses (SITE_ASSETS, from public/), and the draft's own files (`article.mdx`,
  * `manifest.json`, `components/<Name>.tsx` and `images/<file>` as listed in the manifest,
  * optional `notes.md`).
  *
@@ -17,8 +17,18 @@ import { repoRoot } from "./lib/build";
 
 export const templatePath = path.join(repoRoot, "preview-kit", "template", "index.html");
 
-/** Site files outside `/images/` that the layout itself references (served from the root). */
-const SITE_ASSETS = ["xpcoffee-icon.svg"];
+/** Site files outside `/images/` that the layout and its CSS reference (served from the root). */
+export const SITE_ASSETS = [
+  "xpcoffee-badge.svg",
+  "fonts/league-spartan.woff2",
+  "fonts/jost.woff2",
+  "textures/clouds.webp",
+  "textures/clouds-dark.webp",
+  "textures/paper.webp",
+  "textures/paper-dark.webp",
+  "textures/scuff.webp",
+  "textures/cup-ring.webp",
+];
 
 export type DraftManifest = { slug: string; components?: string[]; images?: string[] };
 

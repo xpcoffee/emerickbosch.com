@@ -7,12 +7,12 @@ const Disclaimer = ({
   heading,
 }: PropsWithChildren<{ heading: string }>) => {
   return (
-    <div className="my-5 flex items-center border-l-4 border-red-400">
-      <div className="flex w-10 justify-center text-red-600">
+    <div className="my-5 flex items-center border-l-8 border-accent">
+      <div className="flex w-10 justify-center text-accent">
         <FontAwesomeIcon icon={faExclamationTriangle} />
       </div>
       <div>
-        <b className="text-red-800">{heading ? heading : "Disclaimer"}</b>
+        <b>{heading ? heading : "Disclaimer"}</b>
         {children}
       </div>
     </div>

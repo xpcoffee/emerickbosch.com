@@ -17,13 +17,14 @@ Viewer file names: the artifact viewer refuses `.mdx`, `.tsx`, `.ts`, `.jsx`, `.
 When published, `article.mdx` ships as `article.md` and `components/<Name>.tsx` as
 `components/<Name>.tsx.txt` (`npm run build:artifact -- <draft> <out> --viewer-names`).
 The template tries the repo names first, then the viewer names.
-The layout's `xpcoffee-icon.svg` ships alongside so the site logo resolves.
+The layout's badge, fonts and textures (`SITE_ASSETS` in `scripts/assemble-artifact.ts`) ship
+alongside so the poster style resolves.
 
 ## Artifact constraints (Claude artifact viewer)
 
 - Content security policy: scripts and styles only inline, from the artifact's own files, or from
   cdn.jsdelivr.net/npm, unpkg.com, cdnjs.cloudflare.com, cdn.tailwindcss.com; fonts from
-  fonts.gstatic.com. Images only data:, blob: or the artifact's own files.
+  fonts.gstatic.com or the artifact's own files. Images only data:, blob: or the artifact's own files.
   `fetch` only to the artifact's own files (relative URLs).
 - The kit evaluates generated code (MDX, sucrase), so it needs `'unsafe-eval'`; the viewer allows it.
 - Sandboxed frame: no alert/confirm/prompt, no downloads, no window.open.

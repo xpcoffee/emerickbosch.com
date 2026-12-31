@@ -94,14 +94,14 @@
       /* The site has no light background colour of its own (the browser's white shows); the
          viewer's frame may be transparent over a dark page, so paint it. */
       html {
-        background: #fff;
+        background: #e9ddc0;
       }
       html.kit-dark {
-        background: #0f172a;
+        background: #211c19;
       }
       @media (prefers-color-scheme: dark) {
         html:not(.kit-light) {
-          background: #0f172a;
+          background: #211c19;
         }
       }
       /* Phone width: the preview loads again in a 390px wide frame, so the site's responsive
@@ -165,7 +165,22 @@
             "&:is(.kit-dark *)"
           ]
         ],
-        "theme": { "extend": {} },
+        "theme": {
+          "extend": {
+            "colors": {
+              "paper": "var(--paper)",
+              "ink": "var(--ink)",
+              "soft": "var(--soft)",
+              "accent": "var(--accent)",
+              "mark": "var(--mark)",
+              "wash": "var(--wash)",
+              "field": "var(--field)",
+              "panel": "var(--panel)",
+              "light": "rgb(244 235 214 / <alpha-value>)",
+              "stripe-orange": "#D25A1E"
+            }
+          }
+        },
         "corePlugins": { "preflight": false }
       }
     </script>

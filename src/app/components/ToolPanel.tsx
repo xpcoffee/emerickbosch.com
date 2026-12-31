@@ -141,12 +141,11 @@ export const ToolPanel = ({
           ref={sheet}
           style={{ "--drawer-y": translate } as React.CSSProperties}
           className={
-            "flex max-h-[75vh] flex-col rounded-t-2xl border-t border-gray-900/10 bg-slate-50 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,23,42,0.08)]" +
-            " translate-y-[var(--drawer-y)] dark:border-white/10 dark:bg-slate-800 dark:shadow-[0_-4px_16px_rgba(0,0,0,0.4)]" +
+            "flex max-h-[75vh] flex-col border-t-[5px] border-stripe-orange bg-panel pb-[env(safe-area-inset-bottom)] text-light" +
+            " translate-y-[var(--drawer-y)]" +
             (dragY === null ? " transition-transform duration-200 ease-out motion-reduce:transition-none" : "") +
             // From lg: no card at all, just the list (see `.article-contents` in globals.css).
-            " lg:w-auto lg:max-w-[260px] lg:translate-y-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:pb-0 lg:shadow-none lg:transition-none" +
-            " lg:dark:bg-transparent lg:dark:shadow-none"
+            " lg:w-auto lg:max-w-[260px] lg:translate-y-0 lg:border-0 lg:bg-transparent lg:pb-0 lg:text-ink lg:transition-none"
           }
         >
           <button
@@ -166,11 +165,11 @@ export const ToolPanel = ({
             }}
             aria-expanded={open}
             aria-label={open ? "Close contents" : "Open contents"}
-            className="flex shrink-0 touch-none select-none flex-col items-center justify-center gap-1 text-sm text-gray-500 dark:text-gray-400 lg:hidden"
+            className="flex shrink-0 touch-none select-none flex-col items-center justify-center gap-1 lg:hidden"
             style={{ height: STRIP_PX }}
           >
-            <span className="h-1 w-9 rounded-full bg-gray-400/60 dark:bg-gray-500/60" />
-            <span className="quicksand leading-none">Contents</span>
+            <span className="h-1 w-9 rounded-full bg-light/50" />
+            <span className="font-bold lowercase leading-none tracking-[0.2em]">Contents</span>
           </button>
           <div
             ref={list}

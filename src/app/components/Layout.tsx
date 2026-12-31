@@ -6,10 +6,13 @@ import { SocialInfo } from "./SocialInfo";
 import { AboutLink } from "./AboutLink";
 import { EmojiLogo } from "./EmojiLogo";
 import { ThisIsMySite } from "./TagLine";
+import { Stripes } from "./Stripes";
 import { Title } from "./Title";
 
 type LayoutProps = React.PropsWithChildren<{
   toolPanelContents?: React.ReactNode;
+  /** Shows the coffee cup stain under the banner. */
+  stain?: boolean;
 }>;
 
 /**
@@ -18,33 +21,42 @@ type LayoutProps = React.PropsWithChildren<{
  * The document itself scrolls (no fixed-height inner scroll box), so phones get
  * native behaviour: collapsing address bar, tap-to-top and scroll restoration.
  *
- * Header: title | logo | about, on one row at every width.
+ * Header: title | about, then the poster banner (badge over stripes).
  * Middle: optional contents panel (left, sticky, from lg) | content.
- * Footer: emoji | tagline | social.
+ * Footer: stripes, then icons | tagline | social.
  *
  * `LayoutContents` is everything inside the page `<body>`. `Layout` wraps it in `<body>`; the
  * preview kit renders it into an existing element so it does not nest a second `<body>`.
  */
-const LayoutContents = ({ children, toolPanelContents }: LayoutProps) => {
+const LayoutContents = ({
+  children,
+  toolPanelContents,
+  stain,
+}: LayoutProps) => {
   const hasPanel = Boolean(toolPanelContents);
 
   return (
     <div id="app-layout" className={hasPanel ? "pb-11 lg:pb-0" : undefined}>
-      <header className="mx-auto grid w-full max-w-[900px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pt-4 md:px-5 md:pt-6">
-        <Title className="justify-self-start" titleText="emerickbosch.com" />
-        <Link className="justify-self-center" href="/" aria-label="Home">
-          <Image
-            alt="xpcoffee icon"
-            height="45"
-            width="45"
-            src="/xpcoffee-icon.svg"
-            className="h-9 w-9 md:h-[45px] md:w-[45px]"
-            priority
-          />
-        </Link>
-        <AboutLink className="justify-self-end" />
+      <header className="site-header">
+        <nav aria-label="Site">
+          <Title titleText="emerickbosch.com" />
+          <AboutLink />
+        </nav>
+        <div className="banner">
+          <Stripes />
+          <Link className="badge" href="/" aria-label="Home">
+            {/* Sized in CSS. The file adapts itself: less detail when small, dark-mode colours. */}
+            <Image
+              alt="xpcoffee: a coffee cup inside a gear"
+              height="160"
+              width="160"
+              src="/xpcoffee-badge.svg"
+              priority
+            />
+          </Link>
+        </div>
+        {stain && <div className="stain" aria-hidden="true" />}
       </header>
-      <hr className="mx-auto mt-4 hidden max-w-[900px] md:block" />
 
       <div
         className={
@@ -54,15 +66,18 @@ const LayoutContents = ({ children, toolPanelContents }: LayoutProps) => {
         }
       >
         {hasPanel && <ToolPanel>{toolPanelContents}</ToolPanel>}
-        <main className="read-width mx-auto w-full px-5 py-5 text-gray-800 md:py-8 dark:text-gray-400">
+        <main className="read-width mx-auto w-full px-5 py-7 md:py-12">
           {children}
         </main>
       </div>
 
-      <footer className="mx-auto flex w-full max-w-[900px] flex-col items-center gap-5 px-5 py-8 md:flex-row md:justify-between md:gap-3">
-        <EmojiLogo className="order-3 md:order-1" />
-        <ThisIsMySite className="order-1 md:order-2" />
-        <SocialInfo className="order-2 md:order-3" />
+      <footer className="site-footer">
+        <Stripes />
+        <div className="mx-auto grid w-full max-w-[1100px] items-center justify-items-center gap-5 px-5 py-9 md:grid-cols-[1fr_auto_1fr]">
+          <EmojiLogo className="order-1 md:justify-self-start" />
+          <ThisIsMySite className="order-2" />
+          <SocialInfo className="order-3 md:justify-self-end" />
+        </div>
       </footer>
     </div>
   );

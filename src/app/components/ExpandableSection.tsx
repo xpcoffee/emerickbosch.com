@@ -27,7 +27,7 @@ const ExpandableSection = ({
       <summary className="cursor-pointer">
         {headerElementWrapper(<>{header}</>)}
         <br />
-        <div className="quicksand">{description}</div>
+        <div>{description}</div>
       </summary>
       <div className={`mb-4 ml-8 mt-4`}>{children}</div>
     </details>

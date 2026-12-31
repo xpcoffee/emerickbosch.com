@@ -1,10 +1,19 @@
 import "~/styles/globals.css";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
+import { preload } from "react-dom";
 import { Analytics } from "./Analytics";
 
 // FontAwesome CSS is imported above, so icons render at the right size before any JS runs.
 config.autoAddCss = false;
+
+/** Browser chrome (e.g. the phone address bar) matches the paper. */
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#E9DDC0" },
+    { media: "(prefers-color-scheme: dark)", color: "#211C19" },
+  ],
+};
 
 export const metadata = {
   title: "Emerick Bosch",
@@ -42,6 +51,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  for (const font of ["league-spartan", "jost"]) {
+    preload(`/fonts/${font}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "" });
+  }
   return (
     <html lang="en">
       {children}

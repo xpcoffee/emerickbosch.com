@@ -17,8 +17,9 @@ export default async function Home() {
   });
 
   return (
-    <Layout>
-      <p id="article-list-label">
+    <Layout stain>
+      <h1 className="sr-only">emerickbosch.com</h1>
+      <p id="article-list-label" className="font-medium lowercase tracking-[0.16em]">
         {"A collection of "}
         <a href="https://en.wikipedia.org/wiki/Living_document" target="blank">
           living
@@ -28,7 +29,7 @@ export default async function Home() {
       <ul
         aria-labelledby="article-list-label"
         tabIndex={0}
-        className="ml-0 mt-3 list-none"
+        className="article-list"
       >
         {articleListItems}
       </ul>
