@@ -1,5 +1,5 @@
 /**
- * Nord Theme Originally by Arctic Ice Studio
+ * Poster colours (see globals.css) on a structure from the Nord theme by Arctic Ice Studio,
  * https://nordtheme.com
  *
  * Ported for PrismJS by Zane Hitchcoxc (@zwhitchcox) and Gabriel Ramos (@gabrieluizramos)
@@ -7,8 +7,9 @@
 
 code[class*="language-"],
 pre[class*="language-"] {
-  color: #f8f8f2;
+  color: #f4ebd6;
   background: none;
+  font-size: 15px;
   font-family: "Fira Code", Consolas, Monaco, "Andale Mono", "Ubuntu Mono",
     monospace;
   text-align: left;
@@ -31,18 +32,18 @@ pre[class*="language-"] {
   padding: 1em;
   margin: 0 0 0.5em 0;
   overflow: auto;
-  border-radius: 0.3em;
+  border-radius: 0;
 }
 
 :not(pre) > code[class*="language-"],
 pre[class*="language-"] {
-  background: #2e3440;
+  background: var(--panel);
 }
 
 /* Inline code */
 :not(pre) > code[class*="language-"] {
   padding: 0.1em;
-  border-radius: 0.3em;
+  border-radius: 0;
   white-space: normal;
 }
 
@@ -50,11 +51,11 @@ pre[class*="language-"] {
 .token.prolog,
 .token.doctype,
 .token.cdata {
-  color: #636f88;
+  color: #b3a58c;
 }
 
 .token.punctuation {
-  color: #81a1c1;
+  color: #d9ccb0;
 }
 
 .namespace {
@@ -66,15 +67,15 @@ pre[class*="language-"] {
 .token.constant,
 .token.symbol,
 .token.deleted {
-  color: #81a1c1;
+  color: #d9ccb0;
 }
 
 .token.number {
-  color: #b48ead;
+  color: #8fc7c0;
 }
 
 .token.boolean {
-  color: #81a1c1;
+  color: #d9ccb0;
 }
 
 .token.selector,
@@ -83,7 +84,7 @@ pre[class*="language-"] {
 .token.char,
 .token.builtin,
 .token.inserted {
-  color: #a3be8c;
+  color: #f0bb5c;
 }
 
 .token.operator,
@@ -92,23 +93,23 @@ pre[class*="language-"] {
 .language-css .token.string,
 .style .token.string,
 .token.variable {
-  color: #81a1c1;
+  color: #d9ccb0;
 }
 
 .token.atrule,
 .token.attr-value,
 .token.function,
 .token.class-name {
-  color: #88c0d0;
+  color: #8fc7c0;
 }
 
 .token.keyword {
-  color: #81a1c1;
+  color: #f08a50;
 }
 
 .token.regex,
 .token.important {
-  color: #ebcb8b;
+  color: #f08a50;
 }
 
 .token.important,
@@ -162,8 +163,8 @@ pre {
 .highlight-line {
   margin-left: -16px;
   margin-right: -16px;
-  background-color: rgba(43, 68, 167, 0.5); /* Set highlight bg color */
-  border-left: 4px solid rgb(59, 130, 246); /* Set highlight accent border color */
+  background-color: rgba(223, 160, 53, 0.18); /* Set highlight bg color */
+  border-left: 4px solid #dfa035; /* Set highlight accent border color */
 }
 
 .line-number::before {
@@ -172,12 +173,12 @@ pre {
   text-align: right;
   margin-right: 16px;
   margin-left: -8px;
-  color: rgb(156, 163, 175); /* Line number color */
+  color: #b3a58c; /* Line number color */
   content: attr(line);
 }
 
 .rehype-code-title {
-  @apply mt-4 rounded-t-lg bg-slate-200 px-3 py-2 font-mono text-slate-700;
+  @apply mt-4 bg-[var(--brown)] px-5 py-2 font-bold text-light;
 }
 
 /**
@@ -185,7 +186,13 @@ pre {
  * `--cols` (widest line) is set on each `pre`, `--i` (indent) on each `.code-line`.
  */
 .code-block {
-  margin: 0 0 0.5em 0;
+  margin: 22px 0;
+}
+
+/* The title sits right on top of its code block. */
+.rehype-code-title + .code-block,
+.rehype-code-title + pre[class*="language-"] {
+  margin-top: 0;
 }
 
 .code-block > pre[class*="language-"] {
@@ -195,23 +202,23 @@ pre {
 /* Edge glows show there is more code to either side while a block scrolls sideways. */
 .code-block > pre[class*="language-"] {
   background:
-    linear-gradient(to right, #2e3440 30%, rgba(46, 52, 64, 0)) left / 40px 100%
+    linear-gradient(to right, var(--panel) 30%, transparent) left / 40px 100%
       no-repeat local,
-    linear-gradient(to left, #2e3440 30%, rgba(46, 52, 64, 0)) right / 40px 100%
+    linear-gradient(to left, var(--panel) 30%, transparent) right / 40px 100%
       no-repeat local,
     radial-gradient(
         farthest-side at 0 50%,
-        rgba(136, 192, 208, 0.45),
+        rgba(223, 160, 53, 0.45),
         transparent
       )
       left / 12px 100% no-repeat scroll,
     radial-gradient(
         farthest-side at 100% 50%,
-        rgba(136, 192, 208, 0.45),
+        rgba(223, 160, 53, 0.45),
         transparent
       )
       right / 12px 100% no-repeat scroll,
-    #2e3440;
+    var(--panel);
 }
 
 /* Toolbar: only on blocks too wide to read as they are. Server-rendered, so nothing shifts. */
@@ -220,11 +227,9 @@ pre {
   justify-content: flex-end;
   gap: 2px;
   padding: 4px 4px 0;
-  background: #2e3440;
-  border-radius: 0.3em 0.3em 0 0;
+  background: var(--panel);
   font:
-    13px/1 Arial,
-    Helvetica,
+    13px/1 Jost,
     sans-serif;
   user-select: none;
 }
@@ -235,24 +240,24 @@ pre {
   gap: 5px;
   min-height: 32px;
   padding: 0 10px;
-  border-radius: 6px;
-  color: #d8dee9;
+  border-radius: 0;
+  color: #f4ebd6;
   background: transparent;
 }
 
 .code-tools button:hover,
 .code-tools button:focus-visible {
-  background: #3b4252;
+  background: #4a403a;
 }
 
 .code-tools button:focus-visible {
-  outline: 2px solid #88c0d0;
+  outline: 2px solid #8fc7c0;
   outline-offset: -2px;
 }
 
 .code-tools button[aria-pressed="true"] {
-  color: #2e3440;
-  background: #88c0d0;
+  color: #15110f;
+  background: #dfa035;
 }
 
 .code-tools svg {
@@ -331,7 +336,7 @@ pre {
   z-index: 100;
   display: flex;
   flex-direction: column;
-  background: #2e3440;
+  background: var(--panel);
 }
 
 .code-full-tools {
@@ -340,7 +345,7 @@ pre {
   padding: max(6px, env(safe-area-inset-top))
     max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left));
   border-radius: 0;
-  border-bottom: 1px solid #3b4252;
+  border-bottom: 1px solid #4a403a;
 }
 
 .code-full-body {

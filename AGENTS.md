@@ -74,3 +74,7 @@ things. Loop iterations may append under "Learned".
   inside the repo (and delete them).
 - A repo copy with `node_modules` symlinked builds fine with `npm run build` (used by
   `check:draft-to-repo`).
+- Poster style: colours are CSS variables on `body` in `globals.css`, exposed as Tailwind colours in
+  `tailwind.config.ts` (`text-ink`, `bg-wash`, ...). Set dark values with `@apply dark:[--name:...]`
+  there, not a media query, or the kit's theme switch misses them. Keep the colours in
+  `preview-kit/template/index.html` in sync, and add new CSS files from `public/` to `SITE_ASSETS`.

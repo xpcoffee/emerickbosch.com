@@ -1,16 +1,11 @@
-import React from "react"
+import React from "react";
 
-const ThisIsMySite = ({ className }: { className?: string }) => {
+const ThisIsMySite = ({ className = "" }: { className?: string }) => {
   return (
-    <div className={`${className} flex justify-center`}>
-      <div
-        tabIndex={-1}
-        className="text-sm text-gray-600 dark:text-gray-300 quicksand "
-      >
-        This is my site. Please treat it gently. ❤
-      </div>
-    </div>
-  )
-}
+    <p className={`${className} m-0 text-center text-[15px] lowercase tracking-[0.08em]`}>
+      This is my site. Please treat it gently. ❤{"\uFE0E"}
+    </p>
+  );
+};
 
-export { ThisIsMySite }
+export { ThisIsMySite };

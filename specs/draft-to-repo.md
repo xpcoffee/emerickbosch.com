@@ -3,7 +3,8 @@
 `npm run draft-to-repo -- <draft-dir>` (`scripts/draft-to-repo.ts`). The draft dir has the
 artifact layout from article-template.md (I download the artifact files into it).
 Accept both repo names and viewer names: `article.mdx` or `article.md`; `components/<Name>.tsx`
-or `components/<Name>.tsx.txt`. Ignore `index.html`, `kit.js`, `kit.css`, `xpcoffee-icon.svg`.
+or `components/<Name>.tsx.txt`. Ignore `index.html`, `kit.js`, `kit.css`, `xpcoffee-badge.svg`,
+`fonts/`, `textures/`.
 
 - `article.mdx` → `articles/<slug>.mdx`. Frontmatter: add `guid` (new UUID v4) if missing,
   set `date` to today if missing, set `lastEdit` to today. Validate with the frontmatter schema.

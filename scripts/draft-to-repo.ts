@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import { frontmatterSchema } from "~/content/frontmatter";
-import { readManifest } from "./assemble-artifact";
+import { readManifest, SITE_ASSETS } from "./assemble-artifact";
 import { repoRoot } from "./lib/build";
 
 /** Artifact files that belong to the template, not the draft. */
@@ -34,7 +34,8 @@ const IGNORED_FILES = new Set([
   "index.html",
   "kit.js",
   "kit.css",
-  "xpcoffee-icon.svg",
+  // Top-level names: files, and the fonts/ and textures/ folders.
+  ...SITE_ASSETS.map((name) => name.split("/")[0]!),
 ]);
 const DRAFT_FILES = new Set([
   "manifest.json",

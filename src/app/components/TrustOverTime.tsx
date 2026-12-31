@@ -16,20 +16,20 @@ const LINES: Line[] = [
     key: "good",
     label: "Adopt with good decisions",
     points: [[0, 40], [20, 42], [40, 46], [60, 53], [80, 66], [100, 92]],
-    className: "text-indigo-800 dark:text-sky-300",
+    className: "text-mark",
   },
   {
     key: "none",
     label: "Don't adopt",
     points: [[0, 40], [20, 39], [40, 37], [60, 34], [80, 30], [100, 26]],
-    className: "text-gray-500 dark:text-gray-400",
+    className: "text-ink",
     dashed: true,
   },
   {
     key: "bad",
     label: "Adopt with bad decisions",
     points: [[0, 40], [20, 38], [40, 33], [60, 25], [80, 14], [100, 2]],
-    className: "text-orange-500 dark:text-orange-300",
+    className: "text-accent",
   },
 ];
 
@@ -61,14 +61,14 @@ export default function TrustOverTime() {
   return (
     <figure className="my-8">
       <div className="mx-auto max-w-2xl">
-      <div className="text-sm text-gray-600 dark:text-gray-400" aria-hidden="true">↑ customer trust</div>
+      <div className="text-sm text-ink" aria-hidden="true">↑ customer trust</div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="block h-auto w-full"
         role="img"
         aria-label="Illustrative graph of customer trust over time. Adopting AI with good decisions rises faster and faster. Not adopting slowly declines. Adopting with bad decisions falls faster and faster, well below not adopting."
       >
-        <g className="text-gray-400" stroke="currentColor" strokeWidth="1">
+        <g className="text-soft" stroke="currentColor" strokeWidth="1">
           <line x1={PAD.left} y1={PAD.top} x2={PAD.left} y2={H - PAD.bottom} />
           <line x1={PAD.left} y1={H - PAD.bottom} x2={W - PAD.right} y2={H - PAD.bottom} />
         </g>
@@ -86,7 +86,7 @@ export default function TrustOverTime() {
           />
         ))}
       </svg>
-      <div className="text-right text-sm text-gray-600 dark:text-gray-400" aria-hidden="true">time →</div>
+      <div className="text-right text-sm text-ink" aria-hidden="true">time →</div>
       </div>
       <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
         {LINES.map((line) => (
@@ -100,7 +100,7 @@ export default function TrustOverTime() {
             <svg width="24" height="8" aria-hidden="true" className={line.className}>
               <line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" strokeWidth="3" strokeDasharray={line.dashed ? "4 3" : undefined} />
             </svg>
-            <span className="text-gray-700 dark:text-gray-300">{line.label}</span>
+            <span className="text-ink">{line.label}</span>
           </button>
         ))}
       </div>

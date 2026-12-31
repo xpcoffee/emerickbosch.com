@@ -25,7 +25,7 @@ export const PatternArticleList: React.FC = () => {
     <ul
       aria-labelledby="article-list-label"
       tabIndex={0}
-      className="ml-0 mt-3 list-none"
+      className="article-list"
     >
       {articleListItems}
     </ul>

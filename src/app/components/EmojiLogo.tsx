@@ -1,13 +1,24 @@
 import React from "react";
 import Link from "next/link";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faGear,
+  faKeyboard,
+  faMugHot,
+} from "@fortawesome/free-solid-svg-icons";
 
-const EmojiLogo = ({ className }: { className?: string }) => {
+/** Coffee, code, machinery. Links to the site's source. */
+const EmojiLogo = ({ className = "" }: { className?: string }) => {
   return (
-    <div className={`${className} flex justify-center`}>
-      <Link href="https://github.com/xpcoffee/emerickbosch.com">
-        <div className="quicksand text-sm text-gray-600">☕ ⌨️ ⚙️</div>
-      </Link>
-    </div>
+    <Link
+      href="https://github.com/xpcoffee/emerickbosch.com"
+      aria-label="Source on GitHub"
+      className={`${className} flex gap-3 py-3 text-xl`}
+    >
+      <FontAwesomeIcon icon={faMugHot} />
+      <FontAwesomeIcon icon={faKeyboard} />
+      <FontAwesomeIcon icon={faGear} />
+    </Link>
   );
 };
 

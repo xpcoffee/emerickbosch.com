@@ -7,9 +7,9 @@ import {
   getMarkdownMetadata,
 } from "~/utils/markdownUtils";
 import { Layout } from "~/app/components/Layout";
-import { getIcon } from "~/utils/fontAwesome";
 import ArticleRedirect from "~/app/components/ArticleRedirect";
 import SizedArticleImage from "~/mdx/SizedArticleImage";
+import { ArticleHeader } from "~/app/components/ArticleHeader";
 import { ArticleHeadings } from "~/app/components/ArticleHeadings";
 import "~/styles/prism.css";
 
@@ -32,7 +32,6 @@ const Article = ({ params }: Props) => {
   }
 
   const article = getMarkdownContentForSlug(slug);
-  const icon = getIcon(article.frontMatter?.faIcon);
   const mdxOptions = {
     mdxOptions: {
       rehypePlugins,
@@ -49,10 +48,11 @@ const Article = ({ params }: Props) => {
   return (
     <Layout toolPanelContents={contents}>
       <article>
-        <h1>
-          {icon}
-          {article.frontMatter.title}
-        </h1>
+        <ArticleHeader
+          title={article.frontMatter.title}
+          description={article.frontMatter.description}
+          lastEdit={article.frontMatter.lastEdit}
+        />
         <MDXRemote
           source={article.content}
           options={mdxOptions}
